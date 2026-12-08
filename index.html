@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+  NYC Charter Schools Map
+  Data sources (see README.md for full detail):
+    - New York State Education Department (NYSED) SEDREF public reports: active charter schools,
+      addresses, GIS coordinates, grades, and authorizers (2025-26 directory). Downloaded Dec 8, 2026.
+    - Success Academy website (successacademies.org/locations): cross-check and coming-soon sites.
+    - US Census Bureau batch geocoder, with OpenStreetMap as a fallback for one address.
+  Data file: data.json (every record includes its source and any data note).
+  Exceptions and decisions: exceptions_log.csv.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC Charter Schools Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<style>
+  :root { --ink:#1d2433; --muted:#5b6474; --line:#d8dde6; --bg:#f6f7f9; --accent:#1f5fbf; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+  body { display: flex; flex-direction: column; }
+  header { padding: 10px 16px; border-bottom: 1px solid var(--line); background: #fff; }
+  header h1 { font-size: 18px; margin: 0; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .layout { flex: 1; display: flex; min-height: 0; }
+  aside { width: 320px; overflow-y: auto; border-right: 1px solid var(--line); background: var(--bg); padding: 12px; }
+  #map { flex: 1; min-height: 300px; }
+  label.field { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+  input[type=search], select { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; background: #fff; }
+  .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 10px; }
+  .btn { margin-top: 10px; width: 100%; padding: 8px; border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 6px; font-size: 14px; cursor: pointer; }
+  .btn:hover { background: #eef4fc; }
+  .count { margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
+  .note { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  /* info tooltips */
+  .info { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 6px; border-radius: 50%; background: var(--muted); color: #fff; font-size: 11px; font-weight: 700; cursor: help; position: relative; vertical-align: middle; outline: none; }
+  .info:hover::after, .info:focus::after { content: attr(data-tip); position: absolute; left: 22px; top: -6px; width: 240px; padding: 8px 10px; background: #1d2433; color: #fff; font-size: 12px; font-weight: 400; line-height: 1.4; border-radius: 6px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,.2); white-space: normal; }
+  .list { margin-top: 8px; }
+  .item { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
+  .item strong { display: block; font-size: 13px; }
+  .item span { color: var(--muted); }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; margin-right: 4px; background: #e7ecf4; color: var(--ink); }
+  .badge.sa { background: #dff3e4; color: #17633a; }
+  .badge.soon { background: #ececec; color: #444; }
+  .badge.verify { background: #fff1cc; color: #7a5200; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.6; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  footer { border-top: 1px solid var(--line); padding: 8px 16px; font-size: 12px; color: var(--muted); background: #fff; }
+  footer a { color: var(--accent); }
+  .popup h3 { margin: 0 0 4px; font-size: 14px; }
+  .popup div { font-size: 13px; margin: 2px 0; }
+  .popup .sub { color: var(--muted); font-size: 12px; margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .popup hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+  @media (max-width: 760px) { .layout { flex-direction: column; } aside { width: auto; max-height: 45%; border-right: 0; border-bottom: 1px solid var(--line); } #map { min-height: 380px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>New York City Charter Schools</h1>
+  <p id="subtitle">Loading locations…</p>
+</header>
+
+<div class="layout">
+  <aside>
+    <label class="field" for="q">Search<span class="info" tabindex="0" data-tip="Type a school name or a street address. Information comes from New York State school records and Success Academy's website.">i</span></label>
+    <input type="search" id="q" placeholder="e.g. Harlem, 125th St">
+
+    <label class="field" for="borough">Borough<span class="info" tabindex="0" data-tip="The NYC borough where the school is located. Source: New York State Education Department (NYSED).">i</span></label>
+    <select id="borough"><option value="all">All boroughs</option></select>
+
+    <label class="field" for="band">Grade band<span class="info" tabindex="0" data-tip="The grades the school serves, based on state records. Some extra buildings don't have grade information yet and appear as 'Not listed.'">i</span></label>
+    <select id="band"><option value="all">All grades</option></select>
+
+    <label class="field" for="type">Site type<span class="info" tabindex="0" data-tip="Main school: the charter school itself. Extra building: another building where a charter school also teaches students.">i</span></label>
+    <select id="type"><option value="all">All sites</option></select>
+
+    <label class="field" for="network">Network<span class="info" tabindex="0" data-tip="Schools run by Success Academy Charter Schools, matched by school name in state records.">i</span></label>
+    <label class="toggle"><input type="checkbox" id="sa"> Show Success Academy only</label>
+
+    <label class="field" for="authorizer">Authorizer<span class="info" tabindex="0" data-tip="The office that approved the school and oversees it: SUNY, the NYS Board of Regents, or the NYC Department of Education. Source: NYSED 2025-26 charter directory.">i</span></label>
+    <select id="authorizer"><option value="all">All authorizers</option></select>
+
+    <label class="field" for="status">Status<span class="info" tabindex="0" data-tip="Open: on the state's active school list. Needs verification: listed by the state but not on Success Academy's website, so we're confirming it. Coming soon: the school has announced it will open or reopen in 2027-28. Sources: NYSED, Success Academy website.">i</span></label>
+    <select id="status">
+      <option value="all">All statuses</option>
+      <option value="open">Open</option>
+      <option value="verify">Needs verification</option>
+      <option value="soon">Coming soon</option>
+    </select>
+
+    <label class="field">Near me<span class="info" tabindex="0" data-tip="Shows schools closest to you. Your browser asks permission first. Your location stays on your device and is not saved or shared.">i</span></label>
+    <button class="btn" id="near">Use my location</button>
+    <p class="note" id="nearNote"></p>
+
+    <button class="btn" id="reset" style="margin-top:6px">Clear filters</button>
+
+    <div class="count" id="count"></div>
+    <div class="list" id="list"></div>
+
+    <div class="legend">
+      <div><span class="dot" style="background:#1f5fbf"></span>Charter school</div>
+      <div><span class="dot" style="background:#7b4fb8"></span>Extra building (satellite)</div>
+      <div><span class="dot" style="background:#9aa3b2"></span>Coming soon</div>
+      <div><span class="dot" style="background:#e0a100"></span>Needs verification</div>
+      <div><span class="dot" style="background:#fff;border:2px dashed #555;width:9px;height:9px"></span>Approximate location</div>
+      <div>Success Academy schools have a green outline.</div>
+    </div>
+  </aside>
+  <div id="map"></div>
+</div>
+
+<footer>
+  <span id="foot"></span>
+  Sources: <a href="https://www.nysed.gov/charter-schools/charter-schools-directory" target="_blank" rel="noopener">NYSED charter schools directory</a>,
+  <a href="https://www.successacademies.org/locations/" target="_blank" rel="noopener">Success Academy locations</a>.
+  Full data notes: see README in this repository.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+(function () {
+  const COLORS = { charter: '#1f5fbf', satellite: '#7b4fb8', soon: '#9aa3b2', verify: '#e0a100' };
+  let all = [], map, clusters, userMarker = null, userLatLng = null;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const statusKey = s => s.status === 'Coming soon' ? 'soon' : (s.status === 'Needs verification' ? 'verify' : 'open');
+
+  function fillSelect(id, values) {
+    const el = document.getElementById(id);
+    values.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o); });
+  }
+
+  function distanceMiles(a, b) {
+    const R = 3958.8, toRad = d => d * Math.PI / 180;
+    const dLat = toRad(b.lat - a.lat), dLon = toRad(b.lon - a.lon);
+    const h = Math.sin(dLat/2)**2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon/2)**2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function filtered() {
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    const b = document.getElementById('borough').value;
+    const band = document.getElementById('band').value;
+    const t = document.getElementById('type').value;
+    const a = document.getElementById('authorizer').value;
+    const st = document.getElementById('status').value;
+    const sa = document.getElementById('sa').checked;
+    return all.filter(s =>
+      (!q || (s.name + ' ' + s.address + ' ' + s.borough).toLowerCase().includes(q)) &&
+      (b === 'all' || s.borough === b) &&
+      (band === 'all' || s.grade_band === band) &&
+      (t === 'all' || s.type === t) &&
+      (a === 'all' || s.authorizer === a) &&
+      (st === 'all' || (st === 'open' && statusKey(s) === 'open') || (st === 'verify' && statusKey(s) === 'verify') || (st === 'soon' && statusKey(s) === 'soon')) &&
+      (!sa || s.network === 'Success Academy')
+    );
+  }
+
+  function popupHtml(group) {
+    return group.map((s, i) => {
+      const badges = [
+        s.network === 'Success Academy' ? '<span class="badge sa">Success Academy</span>' : '',
+        s.type === 'Satellite site' ? '<span class="badge">Extra building</span>' : '',
+        s.status === 'Coming soon' ? '<span class="badge soon">Coming soon</span>' : '',
+        s.status === 'Needs verification' ? '<span class="badge verify">Needs verification</span>' : ''
+      ].join('');
+      const web = s.website_address ? `<div>Success Academy website lists this campus at: ${esc(s.website_address)}</div>` : '';
+      const approx = s.approximate ? '<div><em>Approximate location: the state has not confirmed this pin.</em></div>' : '';
+      const site = s.website ? `<div><a href="${esc(s.website)}" target="_blank" rel="noopener">School website</a></div>` : '';
+      const note = s.note ? `<div class="sub">Data note: ${esc(s.note)}</div>` : '';
+      return (i ? '<hr>' : '') +
+        `<h3>${esc(s.name)}</h3>${badges}` +
+        `<div>${esc(s.address)}, ${esc(s.borough)} ${esc(s.zip)}</div>` +
+        `<div>Grades: ${esc(s.grade_band)}</div>` +
+        `<div>Authorizer: ${esc(s.authorizer)}</div>` + web + approx + site + note;
+    }).join('') + (group.length > 1 ? `<div class="sub">${group.length} schools share this location.</div>` : '');
+  }
+
+  function render() {
+    const rows = filtered();
+    clusters.clearLayers();
+    const groups = new Map();
+    rows.forEach(s => {
+      const key = s.lat.toFixed(6) + ',' + s.lon.toFixed(6);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(s);
+    });
+    groups.forEach(group => {
+      const s0 = group[0];
+      const k = group.some(s => statusKey(s) === 'verify') ? 'verify' : (group.every(s => statusKey(s) === 'soon') ? 'soon' : (group.some(s => s.type === 'Satellite site') && !group.some(s => s.type === 'Charter school') ? 'satellite' : 'charter'));
+      const color = k === 'verify' ? COLORS.verify : (k === 'soon' ? COLORS.soon : (k === 'satellite' ? COLORS.satellite : COLORS.charter));
+      const approx = group.some(s => s.approximate);
+      const saOutline = group.some(s => s.network === 'Success Academy');
+      const m = L.circleMarker([s0.lat, s0.lon], {
+        radius: group.length > 1 ? 9 : 7, color: saOutline ? '#17633a' : '#fff', weight: saOutline ? 3 : 1.5,
+        fillColor: color, fillOpacity: 0.92, dashArray: approx ? '3 3' : null
+      });
+      m.bindPopup(`<div class="popup">${popupHtml(group)}</div>`, { maxWidth: 320 });
+      clusters.addLayer(m);
+    });
+    const open = rows.filter(s => statusKey(s) !== 'soon').length;
+    const soon = rows.length - open;
+    document.getElementById('count').textContent = `${rows.length} locations shown (${open} open, ${soon} coming soon)`;
+    renderList(rows);
+  }
+
+  function renderList(rows) {
+    const list = document.getElementById('list');
+    let items = rows;
+    if (userLatLng) items = rows.map(s => ({ s, d: distanceMiles(userLatLng, s) })).sort((a, b) => a.d - b.d).slice(0, 25).map(x => ({ ...x.s, _d: x.d }));
+    else items = rows.slice(0, 50);
+    list.innerHTML = items.map(s => {
+      const tags = [
+        s.network === 'Success Academy' ? '<span class="badge sa">Success Academy</span>' : '',
+        s.type === 'Satellite site' ? '<span class="badge">Extra building</span>' : '',
+        s.status === 'Coming soon' ? '<span class="badge soon">Coming soon</span>' : '',
+        s.status === 'Needs verification' ? '<span class="badge verify">Verify</span>' : ''
+      ].join('');
+      const dist = s._d != null ? ` · ${s._d.toFixed(1)} mi` : '';
+      return `<div class="item" data-id="${esc(s.id)}"><strong>${esc(s.name)}</strong>${tags}<span>${esc(s.address)}, ${esc(s.borough)}${dist}</span></div>`;
+    }).join('') + (rows.length > items.length ? `<p class="note">Showing ${items.length} of ${rows.length}. Narrow the filters to see more.</p>` : '');
+    list.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => {
+      const s = all.find(x => x.id === el.dataset.id);
+      if (!s) return;
+      map.setView([s.lat, s.lon], 16);
+      const key = s.lat.toFixed(6) + ',' + s.lon.toFixed(6);
+      clusters.eachLayer(layer => { const ll = layer.getLatLng(); if (ll.lat.toFixed(6) + ',' + ll.lng.toFixed(6) === key) layer.openPopup(); });
+    }));
+  }
+
+  function useMyLocation() {
+    const note = document.getElementById('nearNote');
+    if (!navigator.geolocation) { note.textContent = 'Your browser does not support location.'; return; }
+    note.textContent = 'Waiting for your permission…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      userLatLng = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      if (userMarker) map.removeLayer(userMarker);
+      userMarker = L.circleMarker([userLatLng.lat, userLatLng.lon], { radius: 8, color: '#fff', weight: 2, fillColor: '#d6336c', fillOpacity: 1 }).addTo(map).bindPopup('You are here');
+      map.setView([userLatLng.lat, userLatLng.lon], 13);
+      note.textContent = 'Showing the 25 nearest locations that match your filters.';
+      render();
+    }, err => {
+      note.textContent = err.code === 1 ? 'Location permission was not given. You can still use the filters.' : 'Could not find your location. Try again.';
+    }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+  }
+
+  function init(data) {
+    const meta = data._meta;
+    all = data.schools;
+    map = L.map('map').setView([40.7128, -74.0060], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+    clusters = L.markerClusterGroup({ maxClusterRadius: 40, showCoverageOnHover: false });
+    map.addLayer(clusters);
+
+    const uniq = k => [...new Set(all.map(s => s[k]))].sort();
+    fillSelect('borough', uniq('borough'));
+    fillSelect('band', uniq('grade_band'));
+    fillSelect('type', uniq('type'));
+    fillSelect('authorizer', uniq('authorizer'));
+
+    const openCount = all.filter(s => statusKey(s) !== 'soon').length;
+    const soonCount = all.length - openCount;
+    document.getElementById('subtitle').textContent =
+      `${openCount} open locations and ${soonCount} coming soon, from New York State school records. Data downloaded ${meta.data_as_of.replace('Downloaded ', '')}.`;
+    document.getElementById('foot').textContent = `${meta.data_as_of}. `;
+
+    ['q','borough','band','type','authorizer','status'].forEach(id => document.getElementById(id).addEventListener(id === 'q' ? 'input' : 'change', render));
+    document.getElementById('sa').addEventListener('change', render);
+    document.getElementById('near').addEventListener('click', useMyLocation);
+    document.getElementById('reset').addEventListener('click', () => {
+      ['borough','band','type','authorizer','status'].forEach(id => document.getElementById(id).value = 'all');
+      document.getElementById('q').value = ''; document.getElementById('sa').checked = false; render();
+    });
+    render();
+    const bounds = L.latLngBounds(all.map(s => [s.lat, s.lon]));
+    map.fitBounds(bounds, { padding: [20, 20] });
+  }
+
+  fetch('data.json').then(r => r.json()).then(init).catch(err => {
+    document.getElementById('subtitle').textContent = 'Could not load location data. If you opened this file directly, open it through the GitHub Pages link instead.';
+  });
+})();
+</script>
+</body>
+</html>

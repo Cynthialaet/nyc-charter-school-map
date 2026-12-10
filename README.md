@@ -157,6 +157,65 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
   - The sandbox initially blocked the geocoding services. The network policy was changed by a person; the AI did not work around the block.
 - **Review before submission:** a separate QA pass covering browser testing and accessibility, run by [name the model and reviewer]. Results are in the QA section below.
 
+## QA
+
+**Reviewed:** December 10, 2026, by Claude Opus 5.5, acting as a separate reviewer. Cynthia Sobral is checking a second browser by hand.
+**Build tested:** live GitHub Pages site. The served `index.html` and `data.json` are identical to commit `23a2656` (SHA-256 match).
+**Result:** **Fail, pending fixes.** 6 major findings are open. The pass criterion is no open blocker or major finding.
+
+### Coverage
+
+| Area | How | Result |
+|---|---|---|
+| Data counts (handover section 4) | Script against `data.json`, and filters on the live site | Pass. 429 / 294 / 135 / 422 / 2 / 5 / 57 / 34 / 9 all match. |
+| Closed schools, authorizer removed | Search of every file | Pass |
+| Chrome (desktop, current version) | Live site | Tested. Findings below. |
+| Widths 320, 375, 768, 1280, 1920 px | Live page in fixed-size frames | 375 to 1920: no horizontal scroll. 320: see A11Y-2. |
+| Console errors | Chrome console, fresh load | None |
+| Load time | Navigation timing, one run | About 2.1 s to load event |
+| axe-core 4.10 (WCAG 2.2 AA + best practice) | Live site | 1 violation: no `main` landmark. Contrast needs manual review. |
+| Keyboard | Manual in Chrome | Partial pass. See A11Y-1 and A11Y-4. |
+| Edge, Firefox, Safari, iOS Safari, Android Chrome | Not tested by the reviewer | Manual checklist given to the owner |
+| VoiceOver, NVDA, Lighthouse, WAVE | Not run | Open |
+
+### Major findings
+
+| ID | Finding | Expected | Actual |
+|---|---|---|---|
+| DATA-1 | Minisink Charter School is placed near Albany. | The pin is in NYC (the address is listed as 353 Broadway, Brooklyn). | NYSED coordinates are 42.647, −73.750. The map opens zoomed out to show most of New York State. The record's name and website (explorenetwork.org) also don't match. This is a data concern for the owner. |
+| FUNC-1 | 322 of 425 "School website" links are broken. | The link opens the school's site. | Values without `https://` resolve on github.io as missing pages, for example `…/nyc-charter-school-map/www.ambercharter.org`. |
+| FUNC-2 | The subtitle and result count call needs-verification records "open." | 422 open. | The subtitle says "427 open locations." With the Needs verification filter on, the count reads "5 open." |
+| FUNC-3 | Clicking a list item doesn't open its popup when the pin is inside a cluster. | The map zooms and opens the popup. | The map zooms but no popup opens. A second click opens it. The fix is markercluster's `zoomToShowLayer`. |
+| A11Y-1 | The info icons have no visible focus indicator and no accessible name or description. | A focus ring, with the tip text announced. | `outline:none` is set. A screen reader announces "i". The tip lives in CSS `::after` and isn't announced. Escape doesn't close it. |
+| A11Y-2 | The page doesn't reflow at 400% zoom (a 320×256 viewport). | Filters stay usable. | The filter panel shrinks to a 25 px scroll box (`max-height:45%`), and the map takes a fixed 380 px. |
+| A11Y-3 | The list doesn't fully replace the map. | Same results as the map. | The list caps at 50 items ("Showing 50 of 429"). |
+
+### Minor findings
+
+- The README says Rockaway Park is "Excluded from the map." It is on the map, and EX-060 says to keep it there.
+- Rockaway Park ("Open - verify") shows no Verify badge in its popup or the list.
+- The README still has three placeholders: the live map link, "[Confirm before submitting.]", and "[name the model and reviewer]".
+- A search with no results shows "0 locations shown…" with no guidance.
+- "Clear filters" doesn't clear "Near me." The list stays sorted by distance.
+- "Near me" with no response stays on "Waiting for your permission…". Allow and deny are handled in code but not exercised live.
+- List items respond to Enter but not Space, though they have `role="button"`. Focus doesn't move into the popup.
+- The page has no `main` landmark (axe). The `label for="network"` points to a missing element. Field names include the "i" (for example "Search i").
+- Pin and legend colors are below 3:1 against the panel: coming soon 2.4:1, needs verification 2.1:1. Status is shown by pin color alone, though popups and the list show it in text.
+- Leaflet zoom and pan animations ignore `prefers-reduced-motion`.
+- `data.json` `_meta.counts` still says 428 points and 134 satellites. These numbers aren't displayed.
+- `exceptions_log.csv` EX-003 still says Harriet Tubman Junior Academy is excluded. EX-061 replaced it.
+- The README describes the borough filter as "one or more boroughs." It allows one. "Distance sorting" is listed as a future idea but already exists.
+
+### Passed checks (Chrome)
+
+- Each filter alone and in combination. "Clear filters" resets the filters.
+- Searching "Brooklyn Prospect" returns 6. Searching "101 E 150th" returns 3.
+- The popup at 101 E 150th St lists all 3 schools.
+- With the Success Academy filter on, 57 show (55 open, 2 coming soon) and none need verification.
+- Approximate-location text appears in popups for flagged records. Pins use a dashed outline.
+- The 7 flagged pins and 4 non-exact matches carry verify-location notes.
+- The result count is a live region. The map has a labeled region.
+
 ## Updating the data
 
 1. Download the five NYSED SEDREF reports listed in "Data sources." Name each file with the download date.

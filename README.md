@@ -29,7 +29,13 @@ Every pin can be reached with the Tab key, and Enter opens it. The list below th
 
 ## What the map covers
 
-**Included in v1:** school location, grades served, network (Success Academy or other), status (open, needs verification, or coming soon), site type (main school or extra building), and an "approximate location" label on pins whose location the state has not confirmed.
+**Included in v1:** 
+- School location
+- Grades served
+- Network (Success Academy or other)
+- Status (open, needs verification, or coming soon)
+- Site type (main school or extra building)
+- "Approximate location" label on pins whose location the state has not confirmed.
 
 **Not included in v1:**
 - Enrollment counts (planned for a future version; see "Future ideas")

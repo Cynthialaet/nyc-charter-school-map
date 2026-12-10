@@ -154,8 +154,10 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - **Scheduled data refresh.** A daily process that downloads NYSED reports, flags changes, and proposes updates for human approval before anything goes live.
 - **QA agent.** A separate review step that checks the code and data for mistakes before each release, such as record counts against the source, missing coordinates, broken links, and label text that doesn't match the data.
 - **Program tags.** Dual-language or specialty programs, if NYSED or school pages list them reliably.
-- **Transit layer** showing nearby subway and bus routes.
-- **Authorizer as an advanced filter**, if the audience includes educators or policy staff.
+- **Transit layer.** showing nearby subway and bus routes.
+- **Authorizer as an advanced filter.**, if the audience includes educators or policy staff.
+- **Language options.** Translate map into other languages to ensure users who do not speak English or speak English-as-a-second language have equitable access to the the tool. 
+- **Branding improvement.** Implement a design system to ensure visual identity is in alignment with Success Academy's brand. 
 
 ## How AI was used
 

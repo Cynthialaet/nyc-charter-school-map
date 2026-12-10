@@ -9,9 +9,9 @@ A map of New York City charter schools and their extra campuses. It helps parent
 
 ## Who it's for and what problem it solves
 
-We designed this for parents and teachers who want a quick answer to one question: *Which charter schools near me serve my child's grades, and are any Success Academy campuses an option?* The map is built to answer that question at a glance, without requiring the reader to understand state education records.
+We designed this for parents and teachers who want a quick answer to one question: *Which charter schools near me serve my child's grades, and are any Success Academy campuses an option?* The map is built to answer that question at a glance, without requiring the user to understand complex state education records.
 
-This audience is our assumption. It has not been confirmed with users. If the map is used by educators or policy staff, it may need additional detail, such as which office approved each school.
+This audience is our assumption. If the map is used by educators or policy staff, it may need additional detail, such as which office approved each school.
 
 ## How to use the map
 

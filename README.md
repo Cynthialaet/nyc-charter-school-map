@@ -119,7 +119,7 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 ## Data checks
 
 - **Dec 8, 2026:** data downloaded and joined. Before the Dec 10 changes below, 429 rows: 294 charter schools and 135 satellite sites. Of the satellites, 132 come from NYSED (including the Harriet Tubman Junior Academy) and 3 come from the Success Academy website (Rockaway Park and the two coming-soon sites).
-- **Dec 10, 2026:** NYSED files re-downloaded and compared with the Dec 8 files. No charter school or satellite records changed in name, address, active date, coordinates, or accuracy codes. The payee file had three field changes (two CCR expiration dates and one CEO email), none of which affect the map. Staten Island records are present in both files.
+- **Dec 10, 2026:** NYSED files re-downloaded and compared with the Dec 8 files. No charter school or satellite records changed in name, address, active date, coordinates, or accuracy codes. The payee file had three field changes (two CCR expiration dates and one CEO email), none of which affect the map.
 - **Dec 10, 2026:** approximate-location pins checked against a fresh geocoder run. Details in `claude/approximate-pin-check-2026-12-10.md`.
 - **Dec 10, 2026 (QA):** eight schools with future NYSED active dates and three borough mismatches found and resolved (see above). The map now has 428 rows: 293 charter schools and 135 satellite sites. Of these, 416 are open, 9 are coming soon, and 3 need verification.
 
@@ -129,7 +129,6 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - **Snapshot, not live data.** NYSED publishes nightly, but this map uses a dated download to keep the build simple and reproducible. Updating it means re-running the build with new downloads.
 - **Approximate pins kept and labeled.** We kept NYSED's point for every record and labeled the 34 unconfirmed points on the map, rather than replacing them with geocoded points.
 - **Authorizer removed.** We removed the authorizer filter because the audience we designed for (parents and teachers) needs to know which schools serve their children, not which office approved them. This decision rests on our assumption about the audience and was approved by Cynthia Sobral on December 10, 2026.
-- **Staten Island included.** All five boroughs are included.
 - **Satellite sites included.** Extra buildings of charter schools are shown with a site-type filter so families can see every building where a school teaches.
 - **Enrollment deferred.** The enrollment file is not in this project yet, and it would add a filter that the one-hour build cap did not allow.
 - **Harriet Tubman Junior Academy kept open.** NYSED lists it as active. The project owner checked it and kept it on the map, with a data note about its closed parent school.

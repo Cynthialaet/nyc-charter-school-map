@@ -172,7 +172,8 @@ Full results, findings, and fix notes are in [`QA.md`](QA.md).
 - **Review date:** December 10, 2026.
 - **Tested:** Chrome (live site); headless Chromium retest of the fixes at 320, 375, 768, 1280, and 1920 px; axe-core 4.10; keyboard; and data counts.
 - **Result:** 7 major and 16 minor findings, all fixed. Untested areas are listed below. After the fixes, axe-core reports no violations and there are no console errors.
-- **Known issues:** Safari, Firefox, Edge, and phone browsers are checked by hand (see `QA.md`). Screen readers (VoiceOver, NVDA), Lighthouse, and WAVE were not run.
+- **Manual check:** Cynthia Sobral checked the live site in a second desktop browser and on a phone; all 10 checklist items passed (Dec 10, 2026).
+- **Known issues:** not every browser on the handover list was tested (see `QA.md`). Screen readers (VoiceOver, NVDA), Lighthouse, and WAVE were not run.
 
 ## Updating the data
 

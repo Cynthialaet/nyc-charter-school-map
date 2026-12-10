@@ -18,9 +18,9 @@
     ],
     "counts": {
       "points": 428,
-      "charter_schools": 294,
-      "satellite_sites": 134,
-      "coming_soon": 2
+      "charter_schools": 293,
+      "satellite_sites": 135,
+      "coming_soon": 9
     },
     "notes": "Full exceptions and decisions are logged in exceptions_log.csv in this repository."
   },
@@ -1074,18 +1074,18 @@
       "name": "LAMAD ARVERNE ACADEMY CHARTER SCHOOL",
       "type": "Charter school",
       "network": "Other charter",
-      "borough": "Bronx",
+      "borough": "Brooklyn",
       "address": "1060 Clarkson Ave, 4th Fl",
       "zip": "11212",
       "lat": 40.65919048,
       "lon": -73.92265678,
       "grade_band": "Not listed",
-      "status": "Open",
+      "status": "Coming soon",
       "website": " ",
       "website_address": "",
       "approximate": false,
       "coord_source": "NYSED GIS",
-      "note": ""
+      "note": "Not open yet. NYSED lists its active date as July 1, 2027. The address may be a temporary or office address. Borough set from NYSED's street address (city: Brooklyn). NYSED's county code puts it in Bronx."
     },
     {
       "id": "800000059325",
@@ -1206,12 +1206,12 @@
       "lat": 40.83440601,
       "lon": -73.93013218,
       "grade_band": "Not listed",
-      "status": "Open",
+      "status": "Coming soon",
       "website": " ",
       "website_address": "",
       "approximate": false,
       "coord_source": "NYSED GIS",
-      "note": ""
+      "note": "Not open yet. NYSED lists its active date as July 1, 2027. The address may be a temporary or office address."
     },
     {
       "id": "800000067031",
@@ -1404,12 +1404,12 @@
       "lat": 40.822166828,
       "lon": -73.8943918866,
       "grade_band": "Not listed",
-      "status": "Open",
+      "status": "Coming soon",
       "website": "https://stradfordprep.org",
       "website_address": "",
       "approximate": true,
       "coord_source": "same building as SCHOOL OF PERFORMING ARTS (NYSED)",
-      "note": "Shares its location with another school at the same address."
+      "note": "Shares its location with another school at the same address. Not open yet. NYSED lists its active date as July 1, 2028. The address may be a temporary or office address."
     },
     {
       "id": "800000086907",
@@ -1524,18 +1524,18 @@
       "name": "SUCCESS ACADEMY CHARTER SCHOOL - NYC 18",
       "type": "Charter school",
       "network": "Success Academy",
-      "borough": "Bronx",
+      "borough": "Manhattan",
       "address": "95 Pine St, Fl 6",
       "zip": "10005",
       "lat": 40.68437937,
       "lon": -73.87329388,
       "grade_band": "Not listed",
-      "status": "Needs verification",
+      "status": "Coming soon",
       "website": " ",
       "website_address": "",
       "approximate": false,
       "coord_source": "NYSED GIS",
-      "note": "Listed by the state but not on Success Academy's website. Being verified."
+      "note": "Not open yet. NYSED lists its active date as July 1, 2027. The address may be a temporary or office address. This explains why Success Academy's website does not list it yet. Borough set from NYSED's street address (city: New York). NYSED's county code puts it in Bronx."
     },
     {
       "id": "800000068332",
@@ -1962,12 +1962,12 @@
       "lat": 40.6773526244,
       "lon": -73.9420877035,
       "grade_band": "Not listed",
-      "status": "Open",
+      "status": "Coming soon",
       "website": "www.achievementfirst.org",
       "website_address": "",
       "approximate": false,
       "coord_source": "NYSED GIS",
-      "note": ""
+      "note": "Not open yet. NYSED lists its active date as July 1, 2027. The address may be a temporary or office address."
     },
     {
       "id": "800000058356",
@@ -2028,7 +2028,7 @@
       "name": "ACHIEVEMENT FIRST LEGACY CHARTER SCHOOL",
       "type": "Charter school",
       "network": "Other charter",
-      "borough": "Brooklyn",
+      "borough": "Queens",
       "address": "118-49 Montauk St",
       "zip": "11412",
       "lat": 40.6882602448,
@@ -2039,7 +2039,7 @@
       "website_address": "",
       "approximate": false,
       "coord_source": "NYSED GIS",
-      "note": ""
+      "note": "Borough set from NYSED's street address (city: Saint Albans). NYSED's county code puts it in Brooklyn."
     },
     {
       "id": "800000082611",
@@ -3014,24 +3014,6 @@
       "note": ""
     },
     {
-      "id": "800000076140",
-      "name": "MINISINK CHARTER SCHOOL",
-      "type": "Charter school",
-      "network": "Other charter",
-      "borough": "Brooklyn",
-      "address": "353 Broadway",
-      "zip": "12246",
-      "lat": 42.64716068,
-      "lon": -73.74987964,
-      "grade_band": "Not listed",
-      "status": "Open",
-      "website": "www.explorenetwork.org",
-      "website_address": "",
-      "approximate": false,
-      "coord_source": "NYSED GIS",
-      "note": ""
-    },
-    {
       "id": "800000075846",
       "name": "NEW AMERICAN ACADEMY CHARTER SCHOOL (THE)",
       "type": "Charter school",
@@ -3276,12 +3258,12 @@
       "lat": 40.70409146,
       "lon": -73.98669372,
       "grade_band": "Not listed",
-      "status": "Needs verification",
+      "status": "Coming soon",
       "website": "www.explorenetwork.org",
       "website_address": "",
       "approximate": false,
       "coord_source": "NYSED GIS",
-      "note": "Listed by the state but not on Success Academy's website. Being verified."
+      "note": "Not open yet. NYSED lists its active date as July 1, 2027. The address may be a temporary or office address. This explains why Success Academy's website does not list it yet."
     },
     {
       "id": "800000075834",
@@ -3510,12 +3492,12 @@
       "lat": 40.6773526244,
       "lon": -73.9420877035,
       "grade_band": "Not listed",
-      "status": "Open",
+      "status": "Coming soon",
       "website": " ",
       "website_address": "",
       "approximate": false,
       "coord_source": "NYSED GIS",
-      "note": ""
+      "note": "Not open yet. NYSED lists its active date as July 1, 2027. The address may be a temporary or office address."
     },
     {
       "id": "800000058838",

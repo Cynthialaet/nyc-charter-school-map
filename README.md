@@ -29,7 +29,7 @@ Every pin can be reached with the Tab key, and Enter opens it. The list below th
 
 ## What the map covers
 
-**Included in v1:** 
+**Included in v1:**
 - School location
 - Grades served
 - Network (Success Academy or other)
@@ -88,9 +88,9 @@ NYSED's GIS file gives eight schools an active date in the future. Seven are sho
 
 ### Locations
 
-- **15 records had no NYSED coordinates** (NYSED recorded 0,0). Their addresses were geocoded: 14 by the Census geocoder (10 exact, 4 non-exact) and 1 by OpenStreetMap. Three more borrowed coordinates from another school at the same address. Non-exact and OpenStreetMap results are marked "verify location."
-- **34 records have an accuracy code of 0.0.** The state has not confirmed or corrected their location, so their pins may be off by a block or more. All 34 are labeled "approximate location" on the map. We kept NYSED's point as the source of truth for every record.
-- **We checked the 16 of these 34 that have NYSED coordinates against a fresh Census geocoder run.** Twelve agree within about 65 meters. The following need review. Each keeps NYSED's point and is labeled "approximate location" on the map:
+- **18 records had no NYSED coordinates** (NYSED recorded 0,0). Their addresses were geocoded: 14 by the Census geocoder (10 exact, 4 non-exact) and 1 by OpenStreetMap, 15 in all. Three more borrowed coordinates from another school at the same address. Non-exact and OpenStreetMap results are marked "verify location."
+- **34 records have an accuracy code of 0.0.** The state has not confirmed or corrected their location, so their pins may be off by a block or more. All 34 are labeled "approximate location" on the map. We kept NYSED's point as the source of truth for the 16 records that have one.
+- **We checked the 16 of these 34 that have NYSED coordinates against a fresh Census geocoder run.** Nine agree within about 65 meters. The following need review. Each keeps NYSED's point and is labeled "approximate location" on the map:
   - **Success Academy Washington Heights (701 Fort Washington Ave):** NYSED's point is about 17 km from the street address. Verification pending.
   - **Success Academy Rosedale (147-65 249th St):** NYSED's point is about 4.4 km from the street address. Verification pending.
   - **Middle Village Preparatory (6802 Metropolitan Ave):** about 1 km from the street address. Verification pending.
@@ -127,7 +127,7 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 
 - **NYSED as the source of truth.** Where the Success Academy website and NYSED disagree, we follow NYSED and flag the record.
 - **Snapshot, not live data.** NYSED publishes nightly, but this map uses a dated download to keep the build simple and reproducible. Updating it means re-running the build with new downloads.
-- **Approximate pins kept and labeled.** We kept NYSED's point for every record and labeled the 34 unconfirmed points on the map, rather than replacing them with geocoded points.
+- **Approximate pins kept and labeled.** We kept NYSED's point for the 16 records that have one, and used geocoded points for the 18 that don't. We labeled all 34 unconfirmed points on the map.
 - **Authorizer removed.** We removed the authorizer filter because the audience we designed for (parents and teachers) needs to know which schools serve their children, not which office approved them. This decision rests on our assumption about the audience and was approved by Cynthia Sobral on December 10, 2026.
 - **Satellite sites included.** Extra buildings of charter schools are shown with a site-type filter so families can see every building where a school teaches.
 - **Enrollment deferred.** The enrollment file is not in this project yet, and it would add a filter that the one-hour build cap did not allow.
@@ -142,6 +142,7 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - Closures are based on absence from NYSED's active files and our own checks. We did not open each school's NYSED profile page.
 - Coming-soon dates for Bensonhurst MS and Laurelton MS come from one source (the Success Academy website).
 - Fuzzy matching may pair a Success Academy campus with the wrong NYSED record. Known cases are listed above.
+- No unit tests or automated test suite. Data checks were manual, and browser and accessibility checks are listed in QA.
 
 ## Privacy
 
@@ -168,7 +169,7 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
   - Title-casing turned "150th" into "150Th," which was fixed with a rule for ordinal suffixes.
   - A helper script named `inspect.py` clashed with Python's standard `inspect` module, so it was renamed.
   - An early Dec 10 GIS check reported that Staten Island was missing. The file was re-checked and does contain Staten Island.
-  - An earlier note gave the satellite count as 134. The data supports 132 satellites plus 2 coming-soon sites.
+  - An earlier note gave the satellite count as 134. The data supports 132 NYSED satellites plus 3 Success Academy website sites (Rockaway Park and the two coming-soon sites).
   - The sandbox initially blocked the geocoding services. The network policy was changed by a person; the AI did not work around the block.
 - **Review before submission:** a separate QA pass covering browser testing, accessibility, and data, run by Claude Opus 5.5 in a separate session from the build, plus a manual browser check by Cynthia Sobral. The same session then fixed the issues it found, on a branch that Cynthia reviewed before merging. Results and fix notes are in `QA.md`.
 

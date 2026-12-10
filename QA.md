@@ -15,7 +15,7 @@
 | Console errors | 0 | 0 |
 | Horizontal scrolling at 320 px (400% zoom) | No, but the filters were trapped in a 25 px box | No; filters, map, and list stack and the page scrolls |
 
-**Pass criterion** (no open blocker or major findings): **met on the fix branch**, pending Cynthia's manual browser check and merge to `main`. Recheck the live site after the merge with the checklist at the end.
+**Pass criterion** (no open blocker or major findings): **met.** The fixes are merged to `main` and live. The post-merge Chrome check passed, and Cynthia Sobral's manual check of all 10 checklist items in a second browser and on a phone passed on December 10, 2026.
 
 ## Expected numbers (updated December 10, 2026)
 
@@ -53,7 +53,7 @@ Cynthia Sobral confirmed the Success Academy count of 59 on December 10, 2026 (E
 
 ### Not covered
 
-- Edge, Firefox, Safari (macOS), iOS Safari, and Android Chrome. Cynthia runs the manual checklist below.
+- Cynthia's manual check covered one more desktop browser and one phone (all 10 items passed), but the browser names weren't recorded. Of Edge, Firefox, Safari (macOS), iOS Safari, and Android Chrome, any not used in that check is untested. Add the names to the table at the end.
 - Screen readers (VoiceOver, NVDA). The names, descriptions, and live regions were checked in code and with axe, not by listening.
 - Lighthouse and WAVE.
 - The fixes were retested in headless Chromium against local copies of Leaflet 1.9.4 and markercluster 1.5.3 (the same versions the page loads). Recheck the live site after the merge.
@@ -128,4 +128,4 @@ Record each browser and device you check, with pass or fail, in the table below.
 | Chrome (desktop, live, before fixes) | Claude | Dec 10, 2026 | Findings above |
 | Chromium (headless, fix branch) | Claude | Dec 10, 2026 | Pass |
 | Chrome (desktop, live site after merge, commit `67803c1`) | Claude | Dec 10, 2026 | Pass: map opens on NYC; 428 rows; subtitle 416 / 9 / 3; Success Academy filter 59 with none needing verification; searches 6 and 3; stacked popup lists 3; first-click popup from the list; school link `https://`; Escape closes popups; info buttons named; 47 focusable pins and clusters at the start view; no console errors |
-| | Cynthia Sobral | | |
+| Second desktop browser and a phone (live site after merge; browser names not recorded) | Cynthia Sobral | Dec 10, 2026 | Pass: all 10 manual checklist items |

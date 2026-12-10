@@ -9,7 +9,7 @@
     - Success Academy website (successacademies.org/locations): cross-check and coming-soon sites.
     - US Census Bureau batch geocoder, with OpenStreetMap as a fallback for one address.
   Data file: data.json (every record includes its source and any data note).
-  Exceptions and decisions: exceptions_log.csv.
+  Exceptions and decisions: exceptions_log.csv. QA results and fix notes: QA.md.
 -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +18,8 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 <style>
-  :root { --ink:#1d2433; --muted:#5b6474; --line:#d8dde6; --bg:#f6f7f9; --accent:#1f5fbf; }
+  :root { --ink:#1d2433; --muted:#5b6474; --line:#d8dde6; --bg:#f6f7f9; --accent:#1f5fbf;
+          --charter:#1f5fbf; --satellite:#7b4fb8; --soon:#5f6b7a; --verify:#8a5a00; --sa:#17633a; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
   body { display: flex; flex-direction: column; }
@@ -26,35 +27,73 @@
   header h1 { font-size: 18px; margin: 0; }
   header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
   .layout { flex: 1; display: flex; min-height: 0; }
-  aside { width: 320px; overflow-y: auto; border-right: 1px solid var(--line); background: var(--bg); padding: 12px; }
+  .side { width: 320px; flex: none; overflow-y: auto; border-right: 1px solid var(--line); background: var(--bg); padding: 12px; }
   #map { flex: 1; min-height: 300px; }
-  label.field { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
-  input[type=search], select { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; background: #fff; }
-  .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 10px; }
-  .btn { margin-top: 10px; width: 100%; padding: 8px; border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 6px; font-size: 14px; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .field-row { position: relative; display: flex; align-items: center; margin: 10px 0 4px; }
+  .field-row label, .field-label { font-size: 13px; font-weight: 600; }
+  input[type=search], select { width: 100%; padding: 7px 8px; border: 1px solid #8a93a3; border-radius: 6px; font-size: 14px; background: #fff; color: var(--ink); }
+  .toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 4px; }
+  .toggle input { width: 18px; height: 18px; margin: 0; }
+  .btn { margin-top: 6px; width: 100%; padding: 8px; border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 6px; font-size: 14px; cursor: pointer; }
   .btn:hover { background: #eef4fc; }
+  .btn.small { width: auto; padding: 6px 10px; margin-right: 6px; }
   .count { margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
   .note { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
-  /* info tooltips */
-  .info { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 6px; border-radius: 50%; background: var(--muted); color: #fff; font-size: 11px; font-weight: 700; cursor: help; position: relative; vertical-align: middle; outline: none; }
-  .info:hover::after, .info:focus::after { content: attr(data-tip); position: absolute; left: 22px; top: -6px; width: 240px; padding: 8px 10px; background: #1d2433; color: #fff; font-size: 12px; font-weight: 400; line-height: 1.4; border-radius: 6px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,.2); white-space: normal; }
+  .empty { font-size: 13px; background: #fff; border: 1px dashed #8a93a3; border-radius: 6px; padding: 10px; }
+  /* info buttons and tooltips (work with hover, keyboard focus and tap; Escape closes) */
+  .info { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: 2px; padding: 0; border: 0; background: none; cursor: help; border-radius: 50%; }
+  .info span { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); color: #fff; font-size: 11px; font-weight: 700; }
+  .tip { position: absolute; left: 0; top: calc(100% + 4px); width: min(280px, 100%); padding: 8px 10px; background: #1d2433; color: #fff; font-size: 12px; font-weight: 400; line-height: 1.4; border-radius: 6px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  .tip[hidden] { display: none; }
   .list { margin-top: 8px; }
-  .item { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
+  .item { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
+  .item:hover { border-color: var(--accent); }
   .item strong { display: block; font-size: 13px; }
-  .item span { color: var(--muted); }
-  .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; margin-right: 4px; background: #e7ecf4; color: var(--ink); }
+  .item .addr { display: block; color: var(--muted); }
+  .more { margin: 6px 0 10px; }
+  .badge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 10px; margin: 2px 4px 2px 0; background: #e7ecf4; color: var(--ink); }
   .badge.sa { background: #dff3e4; color: #17633a; }
-  .badge.soon { background: #ececec; color: #444; }
-  .badge.verify { background: #fff1cc; color: #7a5200; }
-  .legend { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.6; }
-  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .badge.soon { background: #ececec; color: #3d4450; }
+  .badge.verify { background: #fff1cc; color: #6b4600; }
+  .badge.approx { background: #fff; border: 1px dashed #5b6474; }
+  .legend { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
+  .legend h2 { font-size: 13px; color: var(--ink); margin: 0 0 4px; }
+  .legend > div { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+  .legend .pin { position: static; flex: none; }
+  /* map pins: shape and symbol carry meaning, not color alone */
+  .pin { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55); color: #fff; font: 700 10px/1 system-ui, sans-serif; cursor: pointer; }
+  .pin.multi { width: 20px; height: 20px; }
+  .pin.charter { background: var(--charter); }
+  .pin.satellite { background: var(--satellite); }
+  .pin.soon { background: #fff; border: 3px solid var(--soon); color: var(--soon); }
+  .pin.verify { background: var(--verify); }
+  .pin.approx { border: 2px dashed var(--ink); }
+  .pin.soon.approx { border: 3px dashed var(--soon); }
+  .pin.sa { box-shadow: 0 0 0 3px var(--sa); }
+  .pin-hit { display: flex; align-items: center; justify-content: center; background: none; border: 0; }
+  .pin-hit:focus-visible, .marker-cluster:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; border-radius: 50%; }
+  .leaflet-control-attribution a { text-decoration: underline; }
   footer { border-top: 1px solid var(--line); padding: 8px 16px; font-size: 12px; color: var(--muted); background: #fff; }
   footer a { color: var(--accent); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .popup:focus { outline: none; }
   .popup h3 { margin: 0 0 4px; font-size: 14px; }
   .popup div { font-size: 13px; margin: 2px 0; }
   .popup .sub { color: var(--muted); font-size: 12px; margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
   .popup hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
-  @media (max-width: 760px) { .layout { flex-direction: column; } aside { width: auto; max-height: 45%; border-right: 0; border-bottom: 1px solid var(--line); } #map { min-height: 380px; } }
+  /* Small screens and high zoom (400% of 1280 px = 320 px): one column, the page scrolls, nothing is boxed in. */
+  @media (max-width: 760px) {
+    html, body { height: auto; }
+    body { display: block; }
+    .layout { flex-direction: column; }
+    .side { display: contents; }
+    .filters { order: 1; padding: 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+    #map { order: 2; flex: none; height: 60vh; min-height: 260px; }
+    .results { order: 3; padding: 0 12px 12px; }
+    .legend { order: 4; padding: 0 12px 12px; margin-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
@@ -63,51 +102,58 @@
   <p id="subtitle">Loading locations…</p>
 </header>
 
-<div class="layout">
-  <aside>
-    <label class="field" for="q">Search<span class="info" tabindex="0" data-tip="Type a school name or a street address. Information comes from New York State school records and Success Academy's website.">i</span></label>
-    <input type="search" id="q" placeholder="e.g. Harlem, 125th St">
+<main class="layout">
+  <div class="side">
+    <section class="filters" aria-label="Filters">
+      <div class="field-row"><label for="q">Search</label><button type="button" class="info" data-label="Search" data-tip="Type a school name or a street address. Information comes from New York State school records and Success Academy's website."></button></div>
+      <input type="search" id="q" placeholder="e.g. Harlem, 125th St" autocomplete="off">
 
-    <label class="field" for="borough">Borough<span class="info" tabindex="0" data-tip="The NYC borough where the school is located. Source: New York State Education Department (NYSED).">i</span></label>
-    <select id="borough"><option value="all">All boroughs</option></select>
+      <div class="field-row"><label for="borough">Borough</label><button type="button" class="info" data-label="Borough" data-tip="The NYC borough where the school is located, based on the street address in New York State Education Department (NYSED) records."></button></div>
+      <select id="borough"><option value="all">All boroughs</option></select>
 
-    <label class="field" for="band">Grade band<span class="info" tabindex="0" data-tip="The grades the school serves, based on state records. Some extra buildings don't have grade information yet and appear as 'Not listed.'">i</span></label>
-    <select id="band"><option value="all">All grades</option></select>
+      <div class="field-row"><label for="band">Grade band</label><button type="button" class="info" data-label="Grade band" data-tip="The grades the school serves, based on state records. Some extra buildings don't have grade information yet and appear as 'Not listed.'"></button></div>
+      <select id="band"><option value="all">All grades</option></select>
 
-    <label class="field" for="type">Site type<span class="info" tabindex="0" data-tip="Main school: the charter school itself. Extra building: another building where a charter school also teaches students.">i</span></label>
-    <select id="type"><option value="all">All sites</option></select>
+      <div class="field-row"><label for="type">Site type</label><button type="button" class="info" data-label="Site type" data-tip="Main school: the charter school itself. Extra building: another building where a charter school also teaches students."></button></div>
+      <select id="type"><option value="all">All sites</option></select>
 
-    <label class="field" for="network">Network<span class="info" tabindex="0" data-tip="Schools run by Success Academy Charter Schools, matched by name and address. Campuses still marked Needs verification are not included in this filter.">i</span></label>
-    <label class="toggle"><input type="checkbox" id="sa"> Show Success Academy only</label>
+      <div class="field-row"><span class="field-label">Network</span><button type="button" class="info" data-label="Network" data-tip="Schools run by Success Academy Charter Schools, matched by name and address. Campuses that still need verification are left out. Coming-soon campuses are included."></button></div>
+      <label class="toggle"><input type="checkbox" id="sa"> Show Success Academy only</label>
 
-    <label class="field" for="status">Status<span class="info" tabindex="0" data-tip="Open: on the state's active school list. Needs verification: listed by the state but not on Success Academy's website, so we're confirming it. Coming soon: the school has announced it will open or reopen in 2027-28. Sources: NYSED, Success Academy website.">i</span></label>
-    <select id="status">
-      <option value="all">All statuses</option>
-      <option value="open">Open</option>
-      <option value="verify">Needs verification</option>
-      <option value="soon">Coming soon</option>
-    </select>
+      <div class="field-row"><label for="status">Status</label><button type="button" class="info" data-label="Status" data-tip="Open: on the state's active school list. Needs verification: we are still confirming this campus. Coming soon: not open yet; NYSED or Success Academy lists a future opening date. Sources: NYSED, Success Academy website."></button></div>
+      <select id="status">
+        <option value="all">All statuses</option>
+        <option value="open">Open</option>
+        <option value="verify">Needs verification</option>
+        <option value="soon">Coming soon</option>
+      </select>
 
-    <label class="field">Near me<span class="info" tabindex="0" data-tip="Shows schools closest to you. Your browser asks permission first. Your location stays on your device and is not saved or shared.">i</span></label>
-    <button class="btn" id="near">Use my location</button>
-    <p class="note" id="nearNote"></p>
+      <div class="field-row"><span class="field-label">Near me</span><button type="button" class="info" data-label="Near me" data-tip="Sorts the list by distance from you. Your browser asks permission first. Your location stays on your device and is not saved or shared."></button></div>
+      <button type="button" class="btn" id="near" aria-describedby="nearNote">Use my location</button>
+      <p class="note" id="nearNote" aria-live="polite"></p>
 
-    <button class="btn" id="reset" style="margin-top:6px">Clear filters</button>
+      <button type="button" class="btn" id="reset">Clear filters</button>
+    </section>
 
-    <div class="count" id="count" role="status" aria-live="polite"></div>
-    <div class="list" id="list"></div>
+    <section class="results" aria-label="Results">
+      <div class="count" id="count" role="status" aria-live="polite"></div>
+      <div class="list" id="list"></div>
+    </section>
 
-    <div class="legend">
-      <div><span class="dot" style="background:#1f5fbf"></span>Charter school</div>
-      <div><span class="dot" style="background:#7b4fb8"></span>Extra building (satellite)</div>
-      <div><span class="dot" style="background:#9aa3b2"></span>Coming soon</div>
-      <div><span class="dot" style="background:#e0a100"></span>Needs verification</div>
-      <div><span class="dot" style="background:#fff;border:2px dashed #555;width:9px;height:9px"></span>Approximate location</div>
-      <div>Success Academy schools have a green outline. The Success Academy filter leaves out campuses that still need verification.</div>
-    </div>
-  </aside>
+    <section class="legend" aria-label="Map legend">
+      <h2>Map key</h2>
+      <div><span class="pin charter" aria-hidden="true"></span>Charter school</div>
+      <div><span class="pin satellite" aria-hidden="true"></span>Extra building (satellite)</div>
+      <div><span class="pin soon" aria-hidden="true"></span>Coming soon (hollow ring)</div>
+      <div><span class="pin verify" aria-hidden="true">!</span>Needs verification (!)</div>
+      <div><span class="pin charter approx" aria-hidden="true"></span>Approximate location (dashed outline)</div>
+      <div><span class="pin charter sa" aria-hidden="true"></span>Success Academy (green ring)</div>
+      <div><span class="pin charter multi" aria-hidden="true">3</span>Number of schools at one address</div>
+      <p class="note">The Success Academy filter leaves out campuses that still need verification. Every pin can be reached with the Tab key; press Enter to open it.</p>
+    </section>
+  </div>
   <div id="map" role="region" aria-label="Map of New York City charter schools"></div>
-</div>
+</main>
 
 <footer>
   <span id="foot"></span>
@@ -120,14 +166,53 @@
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
 (function () {
-  const COLORS = { charter: '#1f5fbf', satellite: '#7b4fb8', soon: '#9aa3b2', verify: '#e0a100' };
-  let all = [], map, clusters, userMarker = null, userLatLng = null;
+  const PAGE = 50;
+  const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let all = [], map, clusters, userMarker = null, userLatLng = null, nearTimer = null;
+  let shownCount = PAGE, currentRows = [], markerById = new Map();
+  let pendingFocus = null, popupOpener = null;
 
+  const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const statusKey = s => s.status === 'Coming soon' ? 'soon' : ((s.status === 'Needs verification' || s.status === 'Open - verify') ? 'verify' : 'open');
+  const fullUrl = u => /^https?:\/\//i.test(u) ? u : 'https://' + String(u).replace(/^\/+/, '');
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const tally = rows => {
+    const t = { open: 0, verify: 0, soon: 0 };
+    rows.forEach(s => t[statusKey(s)]++);
+    return t;
+  };
+
+  /* ---------- info buttons and tooltips ---------- */
+  function setupInfoButtons() {
+    document.querySelectorAll('.info').forEach((btn, i) => {
+      const tip = document.createElement('span');
+      tip.className = 'tip'; tip.id = 'tip-' + i; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+      tip.textContent = btn.dataset.tip;
+      btn.after(tip);
+      btn.innerHTML = '<span aria-hidden="true">i</span>';
+      btn.setAttribute('aria-label', 'About ' + btn.dataset.label);
+      btn.setAttribute('aria-describedby', tip.id);
+      btn.setAttribute('aria-expanded', 'false');
+      const show = () => { hideTips(tip); tip.hidden = false; btn.setAttribute('aria-expanded', 'true'); };
+      const hide = () => { tip.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+      btn.addEventListener('mouseenter', show);
+      btn.addEventListener('mouseleave', () => { if (document.activeElement !== btn) hide(); });
+      btn.addEventListener('focus', show);
+      btn.addEventListener('blur', hide);
+      btn.addEventListener('click', show);
+    });
+  }
+  function hideTips(except) {
+    document.querySelectorAll('.tip').forEach(t => {
+      if (t === except) return;
+      t.hidden = true;
+      const b = t.previousElementSibling; if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
 
   function fillSelect(id, values) {
-    const el = document.getElementById(id);
+    const el = $(id);
     values.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o); });
   }
 
@@ -139,106 +224,153 @@
   }
 
   function filtered() {
-    const q = document.getElementById('q').value.trim().toLowerCase();
-    const b = document.getElementById('borough').value;
-    const band = document.getElementById('band').value;
-    const t = document.getElementById('type').value;
-    const st = document.getElementById('status').value;
-    const sa = document.getElementById('sa').checked;
+    const q = $('q').value.trim().toLowerCase();
+    const b = $('borough').value, band = $('band').value, t = $('type').value, st = $('status').value;
+    const sa = $('sa').checked;
     return all.filter(s =>
       (!q || (s.name + ' ' + s.address + ' ' + s.borough).toLowerCase().includes(q)) &&
       (b === 'all' || s.borough === b) &&
       (band === 'all' || s.grade_band === band) &&
       (t === 'all' || s.type === t) &&
-      (st === 'all' || (st === 'open' && statusKey(s) === 'open') || (st === 'verify' && statusKey(s) === 'verify') || (st === 'soon' && statusKey(s) === 'soon')) &&
+      (st === 'all' || statusKey(s) === st) &&
       (!sa || (s.network === 'Success Academy' && statusKey(s) !== 'verify'))
     );
   }
 
+  function badgesFor(s) {
+    const k = statusKey(s);
+    return [
+      s.network === 'Success Academy' ? '<span class="badge sa">Success Academy</span>' : '',
+      s.type === 'Satellite site' ? '<span class="badge">Extra building</span>' : '',
+      k === 'soon' ? '<span class="badge soon">Coming soon</span>' : '',
+      k === 'verify' ? '<span class="badge verify">Needs verification</span>' : '',
+      s.approximate ? '<span class="badge approx">Approximate location</span>' : ''
+    ].join('');
+  }
+
   function popupHtml(group) {
     return group.map((s, i) => {
-      const badges = [
-        s.network === 'Success Academy' ? '<span class="badge sa">Success Academy</span>' : '',
-        s.type === 'Satellite site' ? '<span class="badge">Extra building</span>' : '',
-        s.status === 'Coming soon' ? '<span class="badge soon">Coming soon</span>' : '',
-        s.status === 'Needs verification' ? '<span class="badge verify">Needs verification</span>' : ''
-      ].join('');
       const web = s.website_address ? `<div>Success Academy website lists this campus at: ${esc(s.website_address)}</div>` : '';
       const approx = s.approximate ? '<div><em>Approximate location: the state has not confirmed this pin.</em></div>' : '';
-      const site = s.website ? `<div><a href="${esc(s.website)}" target="_blank" rel="noopener">School website</a></div>` : '';
+      const w = String(s.website || '').trim();
+      const site = w ? `<div><a href="${esc(fullUrl(w))}" target="_blank" rel="noopener">School website<span class="sr"> for ${esc(s.name)}</span> (opens in a new tab)</a></div>` : '';
       const note = s.note ? `<div class="sub">Data note: ${esc(s.note)}</div>` : '';
       return (i ? '<hr>' : '') +
-        `<h3>${esc(s.name)}</h3>${badges}` +
+        `<h3>${esc(s.name)}</h3>${badgesFor(s)}` +
         `<div>${esc(s.address)}, ${esc(s.borough)} ${esc(s.zip)}</div>` +
         `<div>Grades: ${esc(s.grade_band)}</div>` + web + approx + site + note;
     }).join('') + (group.length > 1 ? `<div class="sub">${group.length} schools share this location.</div>` : '');
   }
 
+  function pinFor(group) {
+    const keys = group.map(statusKey);
+    const kind = keys.includes('verify') ? 'verify'
+      : (keys.every(k => k === 'soon') ? 'soon'
+      : (group.every(s => s.type === 'Satellite site') ? 'satellite' : 'charter'));
+    const cls = ['pin', kind];
+    if (group.some(s => s.approximate)) cls.push('approx');
+    if (group.some(s => s.network === 'Success Academy')) cls.push('sa');
+    if (group.length > 1) cls.push('multi');
+    const text = kind === 'verify' ? '!' : (group.length > 1 ? String(group.length) : '');
+    const statusWords = { verify: 'needs verification', soon: 'coming soon', satellite: 'open', charter: 'open' }[kind];
+    const label = group.length > 1
+      ? `${group.length} schools at ${group[0].address}, ${statusWords}${cls.includes('approx') ? ', approximate location' : ''}`
+      : `${group[0].name}, ${group[0].address}, ${statusWords}${group[0].approximate ? ', approximate location' : ''}`;
+    return { icon: L.divIcon({ className: 'pin-hit', html: `<span class="${cls.join(' ')}">${text}</span>`, iconSize: [24, 24] }), label };
+  }
+
   function render() {
     const rows = filtered();
     clusters.clearLayers();
+    markerById = new Map();
     const groups = new Map();
     rows.forEach(s => {
       const key = s.lat.toFixed(6) + ',' + s.lon.toFixed(6);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(s);
     });
+    const markers = [];
     groups.forEach(group => {
-      const s0 = group[0];
-      const k = group.some(s => statusKey(s) === 'verify') ? 'verify' : (group.every(s => statusKey(s) === 'soon') ? 'soon' : (group.some(s => s.type === 'Satellite site') && !group.some(s => s.type === 'Charter school') ? 'satellite' : 'charter'));
-      const color = k === 'verify' ? COLORS.verify : (k === 'soon' ? COLORS.soon : (k === 'satellite' ? COLORS.satellite : COLORS.charter));
-      const approx = group.some(s => s.approximate);
-      const saOutline = group.some(s => s.network === 'Success Academy');
-      const m = L.circleMarker([s0.lat, s0.lon], {
-        radius: group.length > 1 ? 9 : 7, color: saOutline ? '#17633a' : '#fff', weight: saOutline ? 3 : 1.5,
-        fillColor: color, fillOpacity: 0.92, dashArray: approx ? '3 3' : null
-      });
-      m.bindPopup(`<div class="popup">${popupHtml(group)}</div>`, { maxWidth: 320 });
-      clusters.addLayer(m);
+      const { icon, label } = pinFor(group);
+      const m = L.marker([group[0].lat, group[0].lon], { icon, title: label, keyboard: true, riseOnHover: true });
+      m.options.ariaLabel = label;
+      m.bindPopup(`<div class="popup" tabindex="-1">${popupHtml(group)}</div>`, { maxWidth: Math.min(320, window.innerWidth - 60), autoPanPadding: [20, 20] });
+      group.forEach(s => markerById.set(s.id, m));
+      markers.push(m);
     });
-    const open = rows.filter(s => statusKey(s) !== 'soon').length;
-    const soon = rows.length - open;
-    document.getElementById('count').textContent = `${rows.length} locations shown (${open} open, ${soon} coming soon)`;
-    renderList(rows);
+    clusters.addLayers(markers);
+
+    const t = tally(rows);
+    $('count').textContent = rows.length
+      ? `${plural(rows.length, 'location', 'locations')} shown: ${t.open} open, ${t.verify} ${t.verify === 1 ? 'needs' : 'need'} verification, ${t.soon} coming soon`
+      : 'No locations match these filters.';
+    shownCount = PAGE;
+    currentRows = userLatLng
+      ? rows.map(s => ({ ...s, _d: distanceMiles(userLatLng, s) })).sort((a, b) => a._d - b._d)
+      : rows;
+    renderList(false);
   }
 
-  function renderList(rows) {
-    const list = document.getElementById('list');
-    let items = rows;
-    if (userLatLng) items = rows.map(s => ({ s, d: distanceMiles(userLatLng, s) })).sort((a, b) => a.d - b.d).slice(0, 25).map(x => ({ ...x.s, _d: x.d }));
-    else items = rows.slice(0, 50);
-    list.innerHTML = items.map(s => {
-      const tags = [
-        s.network === 'Success Academy' ? '<span class="badge sa">Success Academy</span>' : '',
-        s.type === 'Satellite site' ? '<span class="badge">Extra building</span>' : '',
-        s.status === 'Coming soon' ? '<span class="badge soon">Coming soon</span>' : '',
-        s.status === 'Needs verification' ? '<span class="badge verify">Verify</span>' : ''
-      ].join('');
-      const dist = s._d != null ? ` · ${s._d.toFixed(1)} mi` : '';
-      return `<div class="item" tabindex="0" role="button" data-id="${esc(s.id)}"><strong>${esc(s.name)}</strong>${tags}<span>${esc(s.address)}, ${esc(s.borough)}${dist}</span></div>`;
-    }).join('') + (rows.length > items.length ? `<p class="note">Showing ${items.length} of ${rows.length}. Narrow the filters to see more.</p>` : '');
-    list.querySelectorAll('.item').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') el.click(); }));
-    list.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => {
-      const s = all.find(x => x.id === el.dataset.id);
-      if (!s) return;
-      map.setView([s.lat, s.lon], 16);
-      const key = s.lat.toFixed(6) + ',' + s.lon.toFixed(6);
-      clusters.eachLayer(layer => { const ll = layer.getLatLng(); if (ll.lat.toFixed(6) + ',' + ll.lng.toFixed(6) === key) layer.openPopup(); });
-    }));
+  function itemHtml(s) {
+    const dist = s._d != null ? ` · ${s._d.toFixed(1)} mi` : '';
+    return `<button type="button" class="item" data-id="${esc(s.id)}"><strong>${esc(s.name)}</strong>${badgesFor(s)}<span class="addr">${esc(s.address)}, ${esc(s.borough)}${dist}</span></button>`;
+  }
+
+  function renderList(focusNew) {
+    const list = $('list');
+    const rows = currentRows;
+    if (!rows.length) {
+      list.innerHTML = '<p class="empty">No schools match these filters. Try a shorter search, choose "All" in one of the menus, or use Clear filters.</p>';
+      return;
+    }
+    const firstNew = focusNew ? shownCount - PAGE : -1;
+    const items = rows.slice(0, shownCount);
+    const remaining = rows.length - items.length;
+    list.innerHTML = items.map(itemHtml).join('') +
+      (remaining > 0
+        ? `<div class="more"><p class="note">Showing ${items.length} of ${rows.length}.</p>` +
+          `<button type="button" class="btn small" id="moreBtn">Show ${Math.min(PAGE, remaining)} more</button>` +
+          `<button type="button" class="btn small" id="allBtn">Show all ${rows.length}</button></div>`
+        : (rows.length > PAGE ? `<p class="note">Showing all ${rows.length}.</p>` : ''));
+    list.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => openSchool(el.dataset.id, el)));
+    const more = $('moreBtn'), allB = $('allBtn');
+    if (more) more.addEventListener('click', () => { shownCount += PAGE; renderList(true); });
+    if (allB) allB.addEventListener('click', () => { const prev = shownCount; shownCount = rows.length; renderList(false); const el = list.querySelectorAll('.item')[prev]; if (el) el.focus(); });
+    if (firstNew >= 0) { const el = list.querySelectorAll('.item')[firstNew]; if (el) el.focus(); }
+  }
+
+  function openSchool(id, opener) {
+    const m = markerById.get(id);
+    if (!m) return;
+    pendingFocus = opener || null;
+    // zoomToShowLayer opens clusters first, so the popup opens on the first click.
+    clusters.zoomToShowLayer(m, () => m.openPopup());
+  }
+
+  function clearNearMe() {
+    userLatLng = null;
+    if (userMarker) { map.removeLayer(userMarker); userMarker = null; }
+    if (nearTimer) { clearTimeout(nearTimer); nearTimer = null; }
+    $('nearNote').textContent = '';
   }
 
   function useMyLocation() {
-    const note = document.getElementById('nearNote');
+    const note = $('nearNote');
     if (!navigator.geolocation) { note.textContent = 'Your browser does not support location.'; return; }
     note.textContent = 'Waiting for your permission…';
+    let answered = false;
+    if (nearTimer) clearTimeout(nearTimer);
+    nearTimer = setTimeout(() => { if (!answered) note.textContent = 'Still waiting for location permission. You can keep using the filters.'; }, 20000);
     navigator.geolocation.getCurrentPosition(pos => {
+      answered = true; clearTimeout(nearTimer);
       userLatLng = { lat: pos.coords.latitude, lon: pos.coords.longitude };
       if (userMarker) map.removeLayer(userMarker);
       userMarker = L.circleMarker([userLatLng.lat, userLatLng.lon], { radius: 8, color: '#fff', weight: 2, fillColor: '#d6336c', fillOpacity: 1 }).addTo(map).bindPopup('You are here');
-      map.setView([userLatLng.lat, userLatLng.lon], 13);
-      note.textContent = 'Showing the 25 nearest locations that match your filters.';
+      map.setView([userLatLng.lat, userLatLng.lon], 13, { animate: !RM });
+      note.textContent = 'The list is now sorted by distance from you. Clear filters to undo.';
       render();
     }, err => {
+      answered = true; clearTimeout(nearTimer);
       note.textContent = err.code === 1 ? 'Location permission was not given. You can still use the filters.' : 'Could not find your location. Try again.';
     }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
   }
@@ -246,36 +378,66 @@
   function init(data) {
     const meta = data._meta;
     all = data.schools;
-    map = L.map('map').setView([40.7128, -74.0060], 11);
+    map = L.map('map', { zoomAnimation: !RM, fadeAnimation: !RM, markerZoomAnimation: !RM }).setView([40.7128, -74.0060], 11);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
-    clusters = L.markerClusterGroup({ maxClusterRadius: 40, showCoverageOnHover: false });
+    clusters = L.markerClusterGroup({ maxClusterRadius: 40, showCoverageOnHover: false, animate: !RM, chunkedLoading: true });
     map.addLayer(clusters);
+
+    // Accessible names for pins and clusters (both are keyboard-focusable; Enter opens or zooms).
+    map.on('layeradd', e => {
+      const l = e.layer, el = l && l._icon;
+      if (!el) return;
+      if (l.getChildCount) el.setAttribute('aria-label', `Group of ${l.getChildCount()} locations. Press Enter to zoom in.`);
+      else if (l.options.ariaLabel) el.setAttribute('aria-label', l.options.ariaLabel);
+      el.setAttribute('role', 'button');
+    });
+    map.on('popupopen', e => {
+      const el = e.popup.getElement() && e.popup.getElement().querySelector('.popup');
+      const active = document.activeElement;
+      const fromKeyboard = active && active.classList && active.classList.contains('pin-hit');
+      if (el && (pendingFocus || fromKeyboard)) { popupOpener = pendingFocus || active; el.focus({ preventScroll: true }); }
+      pendingFocus = null;
+    });
+    map.on('popupclose', () => {
+      const o = popupOpener; popupOpener = null;
+      if (o && document.contains(o)) o.focus({ preventScroll: true });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      const openTip = document.querySelector('.tip:not([hidden])');
+      if (openTip) { hideTips(); return; }
+      if (map._popup && map.hasLayer(map._popup)) map.closePopup();
+    });
 
     const uniq = k => [...new Set(all.map(s => s[k]))].sort();
     fillSelect('borough', uniq('borough'));
     fillSelect('band', uniq('grade_band'));
     fillSelect('type', uniq('type'));
 
-    const openCount = all.filter(s => statusKey(s) !== 'soon').length;
-    const soonCount = all.length - openCount;
-    document.getElementById('subtitle').textContent =
-      `${openCount} open locations and ${soonCount} coming soon, from New York State school records. Data downloaded ${meta.data_as_of.replace('Downloaded ', '')}.`;
-    document.getElementById('foot').textContent = `${meta.data_as_of}. `;
+    const t = tally(all);
+    const asOf = meta.data_as_of.replace('Downloaded ', '');
+    $('subtitle').textContent =
+      `${t.open} open locations, ${t.soon} coming soon, and ${t.verify} that need verification, from New York State school records and Success Academy's website. Data downloaded ${asOf}.`;
+    $('foot').textContent = `${meta.data_as_of}. `;
 
-    ['q','borough','band','type','status'].forEach(id => document.getElementById(id).addEventListener(id === 'q' ? 'input' : 'change', render));
-    document.getElementById('sa').addEventListener('change', render);
-    document.getElementById('near').addEventListener('click', useMyLocation);
-    document.getElementById('reset').addEventListener('click', () => {
-      ['borough','band','type','status'].forEach(id => document.getElementById(id).value = 'all');
-      document.getElementById('q').value = ''; document.getElementById('sa').checked = false; render();
+    ['q','borough','band','type','status'].forEach(id => $(id).addEventListener(id === 'q' ? 'input' : 'change', render));
+    $('sa').addEventListener('change', render);
+    $('near').addEventListener('click', useMyLocation);
+    $('reset').addEventListener('click', () => {
+      ['borough','band','type','status'].forEach(id => $(id).value = 'all');
+      $('q').value = ''; $('sa').checked = false;
+      clearNearMe();
+      map.closePopup();
+      render();
+      map.fitBounds(L.latLngBounds(all.map(s => [s.lat, s.lon])), { padding: [20, 20], animate: !RM });
     });
     render();
-    const bounds = L.latLngBounds(all.map(s => [s.lat, s.lon]));
-    map.fitBounds(bounds, { padding: [20, 20] });
+    map.fitBounds(L.latLngBounds(all.map(s => [s.lat, s.lon])), { padding: [20, 20], animate: false });
   }
 
-  fetch('data.json').then(r => r.json()).then(init).catch(err => {
-    document.getElementById('subtitle').textContent = 'Could not load location data. If you opened this file directly, open it through the GitHub Pages link instead.';
+  setupInfoButtons();
+  fetch('data.json').then(r => r.json()).then(init).catch(() => {
+    $('subtitle').textContent = 'Could not load location data. If you opened this file directly, open it through the GitHub Pages link instead.';
   });
 })();
 </script>

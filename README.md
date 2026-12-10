@@ -1,6 +1,6 @@
 # NYC Charter School Map
 
-**Live map:** [link to GitHub Pages site]
+**Live map:** https://cynthialaet.github.io/nyc-charter-school-map/
 **Data as of:** NYSED reports downloaded December 8, 2026. On December 10, 2026, we checked NYSED again for changes. No charter school records changed. See "Data checks."
 
 ## What this is
@@ -16,18 +16,20 @@ This audience is our assumption. It has not been confirmed with users. If the ma
 ## How to use the map
 
 - **Search:** type a school name or street address.
-- **Borough:** show schools in one or more boroughs.
+- **Borough:** show schools in one borough.
 - **Grade band:** show schools that serve elementary, middle, high, or K–12 grades.
 - **Success Academy:** show only Success Academy campuses.
 - **Site type:** show main schools only, or include extra buildings.
-- **Status:** show open schools or schools coming soon.
-- **Near me:** filter to schools near your location. Your browser asks for permission first. Your location is used only for this filter and is not saved or shared.
+- **Status:** show open schools, schools that need verification, or schools coming soon.
+- **Near me:** sort the list by distance from you. Your browser asks for permission first. Your location is used only for this sort and is not saved or shared. "Clear filters" turns it off.
 
-Hover over (or tap) the info icons to see a plain-language explanation of each filter and each data label.
+Hover over, tap, or Tab to the info icons to see a plain-language explanation of each filter. Press Escape to close one.
+
+Every pin can be reached with the Tab key, and Enter opens it. The list below the filters shows the same results as the map, 50 at a time, with "Show more" and "Show all" buttons.
 
 ## What the map covers
 
-**Included in v1:** school location, grades served, network (Success Academy or other), status (open or coming soon), site type (main school or extra building), and an "approximate location" label on pins whose location the state has not confirmed.
+**Included in v1:** school location, grades served, network (Success Academy or other), status (open, needs verification, or coming soon), site type (main school or extra building), and an "approximate location" label on pins whose location the state has not confirmed.
 
 **Not included in v1:**
 - Enrollment counts (planned for a future version; see "Future ideas")
@@ -62,17 +64,21 @@ Every exception is listed in `exceptions_log.csv` with its source, decision, and
 NYSED is the source of truth for these records.
 
 **On NYSED's active list but not on the Success Academy website.** These are shown with a "Needs verification" flag. They are excluded from the Success Academy filter until verified.
-- NYC 15, 20 Jay St, Brooklyn
-- NYC 18, 95 Pine St, Manhattan
 - Bed-Stuy 3, 63-57 Fresh Pond Rd, Queens
 - Myrtle Ave Middle (satellite), 700 Park Ave, Brooklyn
 
-**On the Success Academy website but not in NYSED.** Listed in the exceptions log. Excluded from the map until verified against NYSED or NYC DOE records.
+**Not open yet, per NYSED.** NYC 15 (20 Jay St, Brooklyn) and NYC 18 (95 Pine St, Manhattan) were flagged above until December 10, 2026. NYSED gives both an active date of July 1, 2027, which explains why the Success Academy website does not list them. They are now shown as "Coming soon" and included in the Success Academy filter. See "Schools not open yet" below.
+
+**On the Success Academy website but not in NYSED.** Listed in the exceptions log. Shown on the map with a "Needs verification" flag, and excluded from the Success Academy filter until verified against NYSED or NYC DOE records.
 - Rockaway Park Middle School, 190 Beach 110th St (grades 5–8, per the Success Academy website). NYSED records show this address is shared with Waterside School for Leadership, a NYC public school.
 
-**Coming soon.** Bensonhurst MS and Laurelton MS are listed as opening or reopening in 2027–28. The only source for these dates is the Success Academy website. Dates will be rechecked before they are relied on.
+**Coming soon.** Bensonhurst MS and Laurelton MS are listed as opening or reopening in 2027–28. The only source for these dates is the Success Academy website. Dates will be rechecked before they are relied on. NYC 15 and NYC 18 are coming soon per NYSED (see above).
 
-**Success Academy count.** The map's Success Academy filter shows 57 campuses: 55 open and 2 coming soon. The four campuses listed by NYSED but not on the Success Academy website, and Rockaway Park, are excluded from the filter until verified. Earlier notes gave 59 or 60, which counted differently. We did not confirm the total stated on the Success Academy page, so this README quotes only the count the map shows.
+**Success Academy count.** The map's Success Academy filter shows 59 campuses: 55 open and 4 coming soon (Bensonhurst MS, Laurelton MS, NYC 15, and NYC 18). Bed-Stuy 3, Myrtle Ave Middle, and Rockaway Park are excluded from the filter until verified. Before December 10, 2026, the filter showed 57 because NYC 15 and NYC 18 were flagged for verification. We did not confirm the total stated on the Success Academy page, so this README quotes only the count the map shows.
+
+### Schools not open yet
+
+NYSED's GIS file gives eight schools an active date in the future. Seven are shown as "Coming soon" with a data note citing the NYSED date: South Bronx Classical VI (July 1, 2028), Next Generation, Uncommon NYC #1, Achievement First 11, Lamad Arverne Academy, NYC 15, and NYC 18 (all July 1, 2027). Some of their addresses may be temporary or office addresses. The eighth, Minisink Charter School, is excluded from the map: NYSED's only address for it is 353 Broadway, Albany, a placeholder, so it has no real location. Approved by Cynthia Sobral on December 10, 2026. See EX-065 to EX-067 in the exceptions log.
 
 ### Locations
 
@@ -88,6 +94,7 @@ NYSED is the source of truth for these records.
   - **New World Prep CS East Campus (285 Clove Rd, Staten Island):** a non-exact match about 64 meters from NYSED's point. Verification pending.
 
   Details are in `claude/approximate-pin-check-2026-12-10.md`.
+- **Borough corrections:** three records had a NYSED county code in one borough and a NYSED street address in another. The map uses the street address and adds a data note: NYC 18 (95 Pine St, Manhattan), Lamad Arverne Academy (1060 Clarkson Ave, Brooklyn), and Achievement First Legacy (118-49 Montauk St, Queens). See EX-068.
 - **Stacked pins:** 23 map points share a location with another school (for example, several campuses at 101 E 150th St). The map groups them into one pin with a list in the popup.
 
 ### Closed and excluded schools
@@ -99,6 +106,7 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - Collegiate Academy for Mathematics and Personal Awareness (closed, per its NYSED profile)
 - Harbor Science and Arts Charter School (confirmed not open)
 - Primary Hall Preparatory Charter School (located in Erie County, outside NYC)
+- Minisink Charter School (not open yet; NYSED's only address is a placeholder in Albany)
 
 **Harriet Tubman Junior Academy** (a satellite of the closed Harriet Tubman school) is still listed as active in NYSED's files. The project owner checked it and kept it on the map as open, with a data note that its parent school closed in fall 2026.
 
@@ -107,6 +115,7 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - **Dec 8, 2026:** data downloaded and joined. 429 rows: 294 charter schools and 135 satellite sites. Of the satellites, 132 come from NYSED (including the Harriet Tubman Junior Academy) and 3 come from the Success Academy website (Rockaway Park and the two coming-soon sites).
 - **Dec 10, 2026:** NYSED files re-downloaded and compared with the Dec 8 files. No charter school or satellite records changed in name, address, active date, coordinates, or accuracy codes. The payee file had three field changes (two CCR expiration dates and one CEO email), none of which affect the map. Staten Island records are present in both files.
 - **Dec 10, 2026:** approximate-location pins checked against a fresh geocoder run. Details in `claude/approximate-pin-check-2026-12-10.md`.
+- **Dec 10, 2026 (QA):** eight schools with future NYSED active dates and three borough mismatches found and resolved (see above). The map now has 428 rows: 293 charter schools and 135 satellite sites. Of these, 416 are open, 9 are coming soon, and 3 need verification.
 
 ## Decisions and tradeoffs
 
@@ -118,20 +127,21 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - **Satellite sites included.** Extra buildings of charter schools are shown with a site-type filter so families can see every building where a school teaches.
 - **Enrollment deferred.** The enrollment file is not in this project yet, and it would add a filter that the one-hour build cap did not allow.
 - **Harriet Tubman Junior Academy kept open.** NYSED lists it as active. The project owner checked it and kept it on the map, with a data note about its closed parent school.
-- **Coming-soon sites shown.** Shown with a "coming soon" status, so families can plan ahead. Dates come only from the Success Academy website.
+- **Coming-soon sites shown.** Shown with a "coming soon" status, so families can plan ahead. Dates come from NYSED active dates or, for Bensonhurst and Laurelton, only from the Success Academy website.
+- **Borough from NYSED's street address.** Where NYSED's county code and its street address disagree, the map uses the street address and adds a data note.
 
 ## Limitations
 
 - The data is a dated snapshot and does not update automatically.
 - Approximate pins may be off by a block or more. Several are flagged above.
 - Closures are based on absence from NYSED's active files and our own checks. We did not open each school's NYSED profile page.
-- Coming-soon dates come from one source (the Success Academy website).
+- Coming-soon dates for Bensonhurst MS and Laurelton MS come from one source (the Success Academy website).
 - Fuzzy matching may pair a Success Academy campus with the wrong NYSED record. Known cases are listed above.
 
 ## Privacy
 
 - "Near me" uses your browser's location to filter results. Your location is not stored, logged, or sent to a server.
-- The map does not use cookies or accounts. The map has no analytics. [Confirm before submitting.]
+- The map does not use cookies, accounts, or analytics (checked in the code on December 10, 2026). Map tiles load from OpenStreetMap and the map libraries load from unpkg.com, so those services receive standard web requests.
 
 ## Future ideas
 
@@ -139,8 +149,6 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - **Scheduled data refresh.** A daily process that downloads NYSED reports, flags changes, and proposes updates for human approval before anything goes live.
 - **QA agent.** A separate review step that checks the code and data for mistakes before each release, such as record counts against the source, missing coordinates, broken links, and label text that doesn't match the data.
 - **Program tags.** Dual-language or specialty programs, if NYSED or school pages list them reliably.
-- **Distance sorting** for "near me" results.
-- **Mobile-friendly tooltips** that work on tap.
 - **Transit layer** showing nearby subway and bus routes.
 - **Authorizer as an advanced filter**, if the audience includes educators or policy staff.
 
@@ -155,7 +163,16 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
   - An early Dec 10 GIS check reported that Staten Island was missing. The file was re-checked and does contain Staten Island.
   - An earlier note gave the satellite count as 134. The data supports 132 satellites plus 2 coming-soon sites.
   - The sandbox initially blocked the geocoding services. The network policy was changed by a person; the AI did not work around the block.
-- **Review before submission:** a separate QA pass covering browser testing and accessibility, run by [name the model and reviewer]. Results are in the QA section below.
+- **Review before submission:** a separate QA pass covering browser testing, accessibility, and data, run by Claude Opus 5.5 in a separate session from the build, plus a manual browser check by Cynthia Sobral. The same session then fixed the issues it found, on a branch that Cynthia reviewed before merging. Results and fix notes are in `QA.md`.
+
+## QA
+
+Full results, findings, and fix notes are in [`QA.md`](QA.md).
+
+- **Review date:** December 10, 2026.
+- **Tested:** Chrome (live site); headless Chromium retest of the fixes at 320, 375, 768, 1280, and 1920 px; axe-core 4.10; keyboard; and data counts.
+- **Result:** 7 major and 16 minor findings, all fixed. Untested areas are listed below. After the fixes, axe-core reports no violations and there are no console errors.
+- **Known issues:** Safari, Firefox, Edge, and phone browsers are checked by hand (see `QA.md`). Screen readers (VoiceOver, NVDA), Lighthouse, and WAVE were not run.
 
 ## Updating the data
 

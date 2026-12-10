@@ -74,7 +74,7 @@ NYSED is the source of truth for these records.
 
 **Coming soon.** Bensonhurst MS and Laurelton MS are listed as opening or reopening in 2027–28. The only source for these dates is the Success Academy website. Dates will be rechecked before they are relied on. NYC 15 and NYC 18 are coming soon per NYSED (see above).
 
-**Success Academy count.** The map's Success Academy filter shows 59 campuses: 55 open and 4 coming soon (Bensonhurst MS, Laurelton MS, NYC 15, and NYC 18). Bed-Stuy 3, Myrtle Ave Middle, and Rockaway Park are excluded from the filter until verified. Before December 10, 2026, the filter showed 57 because NYC 15 and NYC 18 were flagged for verification. We did not confirm the total stated on the Success Academy page, so this README quotes only the count the map shows.
+**Success Academy count.** The map's Success Academy filter shows 59 campuses: 55 open and 4 coming soon (Bensonhurst MS, Laurelton MS, NYC 15, and NYC 18). Bed-Stuy 3, Myrtle Ave Middle, and Rockaway Park are excluded from the filter until verified. Before December 10, 2026, the filter showed 57 because NYC 15 and NYC 18 were flagged for verification. The project owner confirmed the count of 59 on December 10, 2026. We did not confirm the total stated on the Success Academy page, so this README quotes only the count the map shows.
 
 ### Schools not open yet
 
@@ -112,7 +112,7 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 
 ## Data checks
 
-- **Dec 8, 2026:** data downloaded and joined. 429 rows: 294 charter schools and 135 satellite sites. Of the satellites, 132 come from NYSED (including the Harriet Tubman Junior Academy) and 3 come from the Success Academy website (Rockaway Park and the two coming-soon sites).
+- **Dec 8, 2026:** data downloaded and joined. Before the Dec 10 changes below, 429 rows: 294 charter schools and 135 satellite sites. Of the satellites, 132 come from NYSED (including the Harriet Tubman Junior Academy) and 3 come from the Success Academy website (Rockaway Park and the two coming-soon sites).
 - **Dec 10, 2026:** NYSED files re-downloaded and compared with the Dec 8 files. No charter school or satellite records changed in name, address, active date, coordinates, or accuracy codes. The payee file had three field changes (two CCR expiration dates and one CEO email), none of which affect the map. Staten Island records are present in both files.
 - **Dec 10, 2026:** approximate-location pins checked against a fresh geocoder run. Details in `claude/approximate-pin-check-2026-12-10.md`.
 - **Dec 10, 2026 (QA):** eight schools with future NYSED active dates and three borough mismatches found and resolved (see above). The map now has 428 rows: 293 charter schools and 135 satellite sites. Of these, 416 are open, 9 are coming soon, and 3 need verification.

@@ -3,7 +3,7 @@
 **Review date:** December 10, 2026 (Eastern time)
 **Reviewer:** Claude Opus 5.5, in a separate session from the build. Cynthia Sobral checks a second browser by hand.
 **Build reviewed:** commit `23a2656` on `main`. The live GitHub Pages files were byte-identical to that commit (SHA-256 match for `index.html` and `data.json`).
-**Fixes:** branch `qa-fixes-2026-12-10`. Code fixes were made with the owner's approval. Data changes follow the owner's decisions recorded in `exceptions_log.csv` (EX-065 to EX-069).
+**Fixes:** branch `qa-fixes-2026-12-10`, merged to `main` through PR #2 on December 10, 2026. Code fixes were made with the owner's approval. Data changes follow the owner's decisions recorded in `exceptions_log.csv` (EX-065 to EX-069).
 
 ## Summary
 
@@ -33,7 +33,7 @@ The handover's numbers changed after the owner's data decisions. These are the n
 | Approximate-location pins | 34 | 34 |
 | Staten Island rows | 9 | 9 |
 
-The page subtitle now reads: "416 open locations, 9 coming soon, and 3 that need verification…" The data date stays December 8, 2026.
+Cynthia Sobral confirmed the Success Academy count of 59 on December 10, 2026 (EX-070). The page subtitle now reads: "416 open locations, 9 coming soon, and 3 that need verification…" The data date stays December 8, 2026.
 
 ## What was tested
 

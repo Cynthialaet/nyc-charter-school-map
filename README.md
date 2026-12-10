@@ -99,7 +99,6 @@ NYSED's GIS file gives eight schools an active date in the future. Seven are sho
   - **South Bronx Classical Charter School IV (757 Concourse Village West):** a non-exact match about 286 meters from NYSED's point. Verification pending.
   - **New World Prep CS East Campus (285 Clove Rd, Staten Island):** a non-exact match about 64 meters from NYSED's point. Verification pending.
 
-  Details are in `claude/approximate-pin-check-2026-12-10.md`.
 - **Borough corrections:** three records had a NYSED county code in one borough and a NYSED street address in another. The map uses the street address and adds a data note: NYC 18 (95 Pine St, Manhattan), Lamad Arverne Academy (1060 Clarkson Ave, Brooklyn), and Achievement First Legacy (118-49 Montauk St, Queens). See EX-068.
 - **Stacked pins:** 23 map points share a location with another school (for example, several campuses at 101 E 150th St). The map groups them into one pin with a list in the popup.
 
@@ -114,13 +113,13 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - Primary Hall Preparatory Charter School (located in Erie County, outside NYC)
 - Minisink Charter School (not open yet; NYSED's only address is a placeholder in Albany)
 
-**Harriet Tubman Junior Academy** (a satellite of the closed Harriet Tubman school) is still listed as active in NYSED's files. The project owner checked it and kept it on the map as open, with a data note that its parent school closed in fall 2026.
+**Harriet Tubman Junior Academy** (a satellite of the closed Harriet Tubman school) is still listed as active in NYSED's files. The Cynthia Sobral checked it and kept it on the map as open, with a data note that its parent school closed in fall 2026.
 
 ## Data checks
 
 - **Dec 8, 2026:** data downloaded and joined. Before the Dec 10 changes below, 429 rows: 294 charter schools and 135 satellite sites. Of the satellites, 132 come from NYSED (including the Harriet Tubman Junior Academy) and 3 come from the Success Academy website (Rockaway Park and the two coming-soon sites).
 - **Dec 10, 2026:** NYSED files re-downloaded and compared with the Dec 8 files. No charter school or satellite records changed in name, address, active date, coordinates, or accuracy codes. The payee file had three field changes (two CCR expiration dates and one CEO email), none of which affect the map.
-- **Dec 10, 2026:** approximate-location pins checked against a fresh geocoder run. Details in `claude/approximate-pin-check-2026-12-10.md`.
+- **Dec 10, 2026:** approximate-location pins checked against a fresh geocoder run. 
 - **Dec 10, 2026 (QA):** eight schools with future NYSED active dates and three borough mismatches found and resolved (see above). The map now has 428 rows: 293 charter schools and 135 satellite sites. Of these, 416 are open, 9 are coming soon, and 3 need verification.
 
 ## Decisions and tradeoffs
@@ -128,7 +127,7 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 - **NYSED as the source of truth.** Where the Success Academy website and NYSED disagree, we follow NYSED and flag the record.
 - **Snapshot, not live data.** NYSED publishes nightly, but this map uses a dated download to keep the build simple and reproducible. Updating it means re-running the build with new downloads.
 - **Approximate pins kept and labeled.** We kept NYSED's point for the 16 records that have one, and used geocoded points for the 18 that don't. We labeled all 34 unconfirmed points on the map.
-- **Authorizer removed.** We removed the authorizer filter because the audience we designed for (parents and teachers) needs to know which schools serve their children, not which office approved them. This decision rests on our assumption about the audience and was approved by Cynthia Sobral on December 10, 2026.
+- **Authorizer filter removed.** We removed the authorizer filter because the audience we designed for (parents and teachers) needs to know which schools serve their children, not which office approved them. This decision rests on our assumption about the audience and was approved by Cynthia Sobral on December 10, 2026.
 - **Satellite sites included.** Extra buildings of charter schools are shown with a site-type filter so families can see every building where a school teaches.
 - **Enrollment deferred.** The enrollment file is not in this project yet, and it would add a filter that the one-hour build cap did not allow.
 - **Harriet Tubman Junior Academy kept open.** NYSED lists it as active. The project owner checked it and kept it on the map, with a data note about its closed parent school.
@@ -164,13 +163,13 @@ Excluded because they are not in NYSED's active files and have been confirmed cl
 
 - **Tool:** Claude (Claude Haiku 5.5), in Claude's chat interface with the project's documents attached.
 - **What AI did:** drafted the data-joining steps, ran the geocoder comparison, wrote the build code and documentation drafts, and drafted the exceptions log and this README.
-- **What a person checked by hand:** the Success Academy name and address matches, school statuses, the closure decisions, the pin review, the final build, and this README.
+- **What Cynthia checked by hand:** the Success Academy name and address matches, school statuses, the closure decisions, the pin review, the final build, and this README.
 - **Where AI output was wrong and was corrected:**
   - Title-casing turned "150th" into "150Th," which was fixed with a rule for ordinal suffixes.
   - A helper script named `inspect.py` clashed with Python's standard `inspect` module, so it was renamed.
   - An early Dec 10 GIS check reported that Staten Island was missing. The file was re-checked and does contain Staten Island.
   - An earlier note gave the satellite count as 134. The data supports 132 NYSED satellites plus 3 Success Academy website sites (Rockaway Park and the two coming-soon sites).
-  - The sandbox initially blocked the geocoding services. The network policy was changed by a person; the AI did not work around the block.
+  - The sandbox initially blocked the geocoding services. The network policy was changed by Cynthia; the AI did not work around the block.
 - **Review before submission:** a separate QA pass covering browser testing, accessibility, and data, run by Claude Opus 5.5 in a separate session from the build, plus a manual browser check by Cynthia Sobral. The same session then fixed the issues it found, on a branch that Cynthia reviewed before merging. Results and fix notes are in `QA.md`.
 
 ## QA

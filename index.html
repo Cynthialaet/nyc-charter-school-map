@@ -5,7 +5,7 @@
   NYC Charter Schools Map
   Data sources (see README.md for full detail):
     - New York State Education Department (NYSED) SEDREF public reports: active charter schools,
-      addresses, GIS coordinates, grades, and authorizers (2025-26 directory). Downloaded Dec 8, 2026.
+      addresses, GIS coordinates, grades, and year opened (2025-26 directory). Downloaded Dec 8, 2026.
     - Success Academy website (successacademies.org/locations): cross-check and coming-soon sites.
     - US Census Bureau batch geocoder, with OpenStreetMap as a fallback for one address.
   Data file: data.json (every record includes its source and any data note).
@@ -77,11 +77,8 @@
     <label class="field" for="type">Site type<span class="info" tabindex="0" data-tip="Main school: the charter school itself. Extra building: another building where a charter school also teaches students.">i</span></label>
     <select id="type"><option value="all">All sites</option></select>
 
-    <label class="field" for="network">Network<span class="info" tabindex="0" data-tip="Schools run by Success Academy Charter Schools, matched by school name in state records.">i</span></label>
+    <label class="field" for="network">Network<span class="info" tabindex="0" data-tip="Schools run by Success Academy Charter Schools, matched by name and address. Campuses still marked Needs verification are not included in this filter.">i</span></label>
     <label class="toggle"><input type="checkbox" id="sa"> Show Success Academy only</label>
-
-    <label class="field" for="authorizer">Authorizer<span class="info" tabindex="0" data-tip="The office that approved the school and oversees it: SUNY, the NYS Board of Regents, or the NYC Department of Education. Source: NYSED 2025-26 charter directory.">i</span></label>
-    <select id="authorizer"><option value="all">All authorizers</option></select>
 
     <label class="field" for="status">Status<span class="info" tabindex="0" data-tip="Open: on the state's active school list. Needs verification: listed by the state but not on Success Academy's website, so we're confirming it. Coming soon: the school has announced it will open or reopen in 2027-28. Sources: NYSED, Success Academy website.">i</span></label>
     <select id="status">
@@ -97,7 +94,7 @@
 
     <button class="btn" id="reset" style="margin-top:6px">Clear filters</button>
 
-    <div class="count" id="count"></div>
+    <div class="count" id="count" role="status" aria-live="polite"></div>
     <div class="list" id="list"></div>
 
     <div class="legend">
@@ -106,10 +103,10 @@
       <div><span class="dot" style="background:#9aa3b2"></span>Coming soon</div>
       <div><span class="dot" style="background:#e0a100"></span>Needs verification</div>
       <div><span class="dot" style="background:#fff;border:2px dashed #555;width:9px;height:9px"></span>Approximate location</div>
-      <div>Success Academy schools have a green outline.</div>
+      <div>Success Academy schools have a green outline. The Success Academy filter leaves out campuses that still need verification.</div>
     </div>
   </aside>
-  <div id="map"></div>
+  <div id="map" role="region" aria-label="Map of New York City charter schools"></div>
 </div>
 
 <footer>
@@ -127,7 +124,7 @@
   let all = [], map, clusters, userMarker = null, userLatLng = null;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const statusKey = s => s.status === 'Coming soon' ? 'soon' : (s.status === 'Needs verification' ? 'verify' : 'open');
+  const statusKey = s => s.status === 'Coming soon' ? 'soon' : ((s.status === 'Needs verification' || s.status === 'Open - verify') ? 'verify' : 'open');
 
   function fillSelect(id, values) {
     const el = document.getElementById(id);
@@ -146,7 +143,6 @@
     const b = document.getElementById('borough').value;
     const band = document.getElementById('band').value;
     const t = document.getElementById('type').value;
-    const a = document.getElementById('authorizer').value;
     const st = document.getElementById('status').value;
     const sa = document.getElementById('sa').checked;
     return all.filter(s =>
@@ -154,9 +150,8 @@
       (b === 'all' || s.borough === b) &&
       (band === 'all' || s.grade_band === band) &&
       (t === 'all' || s.type === t) &&
-      (a === 'all' || s.authorizer === a) &&
       (st === 'all' || (st === 'open' && statusKey(s) === 'open') || (st === 'verify' && statusKey(s) === 'verify') || (st === 'soon' && statusKey(s) === 'soon')) &&
-      (!sa || s.network === 'Success Academy')
+      (!sa || (s.network === 'Success Academy' && statusKey(s) !== 'verify'))
     );
   }
 
@@ -175,8 +170,7 @@
       return (i ? '<hr>' : '') +
         `<h3>${esc(s.name)}</h3>${badges}` +
         `<div>${esc(s.address)}, ${esc(s.borough)} ${esc(s.zip)}</div>` +
-        `<div>Grades: ${esc(s.grade_band)}</div>` +
-        `<div>Authorizer: ${esc(s.authorizer)}</div>` + web + approx + site + note;
+        `<div>Grades: ${esc(s.grade_band)}</div>` + web + approx + site + note;
     }).join('') + (group.length > 1 ? `<div class="sub">${group.length} schools share this location.</div>` : '');
   }
 
@@ -221,8 +215,9 @@
         s.status === 'Needs verification' ? '<span class="badge verify">Verify</span>' : ''
       ].join('');
       const dist = s._d != null ? ` · ${s._d.toFixed(1)} mi` : '';
-      return `<div class="item" data-id="${esc(s.id)}"><strong>${esc(s.name)}</strong>${tags}<span>${esc(s.address)}, ${esc(s.borough)}${dist}</span></div>`;
+      return `<div class="item" tabindex="0" role="button" data-id="${esc(s.id)}"><strong>${esc(s.name)}</strong>${tags}<span>${esc(s.address)}, ${esc(s.borough)}${dist}</span></div>`;
     }).join('') + (rows.length > items.length ? `<p class="note">Showing ${items.length} of ${rows.length}. Narrow the filters to see more.</p>` : '');
+    list.querySelectorAll('.item').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') el.click(); }));
     list.querySelectorAll('.item').forEach(el => el.addEventListener('click', () => {
       const s = all.find(x => x.id === el.dataset.id);
       if (!s) return;
@@ -260,7 +255,6 @@
     fillSelect('borough', uniq('borough'));
     fillSelect('band', uniq('grade_band'));
     fillSelect('type', uniq('type'));
-    fillSelect('authorizer', uniq('authorizer'));
 
     const openCount = all.filter(s => statusKey(s) !== 'soon').length;
     const soonCount = all.length - openCount;
@@ -268,11 +262,11 @@
       `${openCount} open locations and ${soonCount} coming soon, from New York State school records. Data downloaded ${meta.data_as_of.replace('Downloaded ', '')}.`;
     document.getElementById('foot').textContent = `${meta.data_as_of}. `;
 
-    ['q','borough','band','type','authorizer','status'].forEach(id => document.getElementById(id).addEventListener(id === 'q' ? 'input' : 'change', render));
+    ['q','borough','band','type','status'].forEach(id => document.getElementById(id).addEventListener(id === 'q' ? 'input' : 'change', render));
     document.getElementById('sa').addEventListener('change', render);
     document.getElementById('near').addEventListener('click', useMyLocation);
     document.getElementById('reset').addEventListener('click', () => {
-      ['borough','band','type','authorizer','status'].forEach(id => document.getElementById(id).value = 'all');
+      ['borough','band','type','status'].forEach(id => document.getElementById(id).value = 'all');
       document.getElementById('q').value = ''; document.getElementById('sa').checked = false; render();
     });
     render();

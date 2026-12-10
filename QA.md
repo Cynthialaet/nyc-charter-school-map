@@ -106,7 +106,7 @@ Severity follows the handover: blocker, major, minor. "Fixed in" names the file 
 - axe-core: 0 violations. Two contrast items are left for manual review because the text sits over the map.
 - No JavaScript errors. With tiles blocked, pins, the list, and counts still load.
 
-## Manual checklist (for Cynthia, and for a recheck after merging)
+## Manual checklist (Cynthia recheck after merging)
 
 Use a private window, so nothing is cached.
 
@@ -128,4 +128,4 @@ Record each browser and device you check, with pass or fail, in the table below.
 | Chrome (desktop, live, before fixes) | Claude | Dec 10, 2026 | Findings above |
 | Chromium (headless, fix branch) | Claude | Dec 10, 2026 | Pass |
 | Chrome (desktop, live site after merge, commit `67803c1`) | Claude | Dec 10, 2026 | Pass: map opens on NYC; 428 rows; subtitle 416 / 9 / 3; Success Academy filter 59 with none needing verification; searches 6 and 3; stacked popup lists 3; first-click popup from the list; school link `https://`; Escape closes popups; info buttons named; 47 focusable pins and clusters at the start view; no console errors |
-| Second desktop browser and a phone (live site after merge; browser names not recorded) | Cynthia Sobral | Dec 10, 2026 | Pass: all 10 manual checklist items |
+| Safari (desktop), iphone 17 pro (live site after merge) | Cynthia Sobral | Dec 10, 2026 | Pass: all 10 manual checklist items |

@@ -127,4 +127,5 @@ Record each browser and device you check, with pass or fail, in the table below.
 |---|---|---|---|
 | Chrome (desktop, live, before fixes) | Claude | Dec 10, 2026 | Findings above |
 | Chromium (headless, fix branch) | Claude | Dec 10, 2026 | Pass |
+| Chrome (desktop, live site after merge, commit `67803c1`) | Claude | Dec 10, 2026 | Pass: map opens on NYC; 428 rows; subtitle 416 / 9 / 3; Success Academy filter 59 with none needing verification; searches 6 and 3; stacked popup lists 3; first-click popup from the list; school link `https://`; Escape closes popups; info buttons named; 47 focusable pins and clusters at the start view; no console errors |
 | | Cynthia Sobral | | |
